@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About &amp; results · EpiDetect</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%233a5cdb'/><path d='M3 12h4l2.5-6 4 13 2.5-7h5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4 15 2.5-8h4"/></svg>
+      </span>
+      EpiDetect
+    </a>
+    <nav class="nav">
+      <a href="index.html#analyze">Analyze</a>
+      <a href="index.html#explain">Explainability</a>
+      <a href="about.html" class="btn-nav">About &amp; results</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="wrap">
+    <div class="about-hero">
+      <span class="eyebrow">About the project</span>
+      <h1>Explainable EEG seizure detection</h1>
+      <p class="lead">A pre-final-year B.Tech project that classifies EEG signals as seizure or
+        non-seizure and explains each prediction with SHAP. Built on the Bonn University dataset.</p>
+      <div class="stat-row">
+        <div class="stat"><div class="n">99.4%</div><div class="l">Accuracy</div></div>
+        <div class="stat"><div class="n">720</div><div class="l">Features</div></div>
+        <div class="stat"><div class="n">8</div><div class="l">Classifiers</div></div>
+        <div class="stat"><div class="n">500</div><div class="l">Signals</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFORMANCE -->
+  <section class="section alt">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Results</span>
+        <h2>Performance</h2>
+        <p>Ten-fold stratified cross-validation on the Bonn dataset. Only 3 of 500 signals were misclassified. Values are means across folds.</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="m-label">Accuracy</div><div class="m-value">99.40%</div><div class="m-bar"><div class="m-fill" style="width:99.4%"></div></div></div>
+        <div class="metric-card"><div class="m-label">Sensitivity</div><div class="m-value">98.00%</div><div class="m-bar"><div class="m-fill" style="width:98%"></div></div></div>
+        <div class="metric-card"><div class="m-label">Specificity</div><div class="m-value">99.75%</div><div class="m-bar"><div class="m-fill" style="width:99.75%"></div></div></div>
+        <div class="metric-card"><div class="m-label">Precision</div><div class="m-value">99.09%</div><div class="m-bar"><div class="m-fill" style="width:99.09%"></div></div></div>
+        <div class="metric-card"><div class="m-label">F1-Score</div><div class="m-value">98.47%</div><div class="m-bar"><div class="m-fill" style="width:98.47%"></div></div></div>
+        <div class="metric-card"><div class="m-label">ROC-AUC</div><div class="m-value">99.92%</div><div class="m-bar"><div class="m-fill" style="width:99.92%"></div></div></div>
+        <div class="metric-card"><div class="m-label">Cohen's Kappa</div><div class="m-value">98.10%</div><div class="m-bar"><div class="m-fill" style="width:98.1%"></div></div></div>
+      </div>
+
+      <div class="gallery">
+        <figure>
+          <img src="assets/roc_pr_curves.png" alt="ROC and precision-recall curves" />
+          <figcaption><b>ROC &amp; precision-recall.</b> Near-perfect separation between classes.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/confusion_matrix.png" alt="Confusion matrix" />
+          <figcaption><b>Confusion matrix.</b> 3 misclassifications across all 500 signals.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Method</span>
+        <h2>From raw signal to explained prediction</h2>
+      </div>
+      <div class="pipeline">
+        <div class="step">
+          <div class="step-n">1</div>
+          <h4>Preprocess</h4>
+          <p>Zero-phase Butterworth bandpass (0.5 to 85 Hz), then z-score normalization.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <h4>Extract features</h4>
+          <p>16 segments by 120 features, aggregated into 720 across four domains.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <h4>Select</h4>
+          <p>Union of Mutual Information and ANOVA F-test keeps the top 276 features.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">4</div>
+          <h4>Classify &amp; explain</h4>
+          <p>Eight-model soft-voting ensemble over five seeds, with SHAP attributions.</p>
+        </div>
+      </div>
+
+      <div class="domains">
+        <div class="domain"><b>Wavelet</b> <span class="c">75</span></div>
+        <div class="domain"><b>Time-domain</b> <span class="c">17</span></div>
+        <div class="domain"><b>Frequency</b> <span class="c">22</span></div>
+        <div class="domain"><b>Non-linear</b> <span class="c">6</span></div>
+      </div>
+
+      <div class="gallery" style="grid-template-columns:1fr;margin-top:2rem">
+        <figure>
+          <img src="assets/shap_summary.png" alt="Global SHAP feature impact" />
+          <figcaption><b>Global SHAP summary.</b> The signal features with the largest influence on predictions across the test set.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENSEMBLE -->
+  <section class="section alt">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Model</span>
+        <h2>The ensemble</h2>
+        <p>Eight classifiers combined by soft voting, averaged across five random seeds for stability.</p>
+      </div>
+      <div class="chips">
+        <span>Random Forest</span>
+        <span>Extra Trees</span>
+        <span>Gradient Boosting</span>
+        <span>Hist Gradient Boosting</span>
+        <span>SVM (RBF)</span>
+        <span>MLP Neural Net</span>
+        <span>AdaBoost</span>
+        <span>KNN</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATASET -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Data</span>
+        <h2>Bonn University EEG dataset</h2>
+        <p>500 single-channel segments, 100 per class, at 173.61 Hz. Sets A to D are non-seizure; Set E is seizure.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Set</th><th>Recording</th><th>State</th><th>Label</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>A</td><td>Scalp, healthy, eyes open</td><td><span class="tag normal">Normal</span></td><td>Non-seizure</td></tr>
+            <tr><td>B</td><td>Scalp, healthy, eyes closed</td><td><span class="tag normal">Normal</span></td><td>Non-seizure</td></tr>
+            <tr><td>C</td><td>Intracranial, hippocampus, inter-ictal</td><td><span class="tag pre">Inter-ictal</span></td><td>Non-seizure</td></tr>
+            <tr><td>D</td><td>Intracranial, epileptogenic zone, inter-ictal</td><td><span class="tag pre">Inter-ictal</span></td><td>Non-seizure</td></tr>
+            <tr><td>E</td><td>Intracranial, epileptogenic zone, ictal</td><td><span class="tag seizure">Seizure</span></td><td>Seizure</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="muted">EpiDetect · EEG seizure detection with explainable ML.</span>
+    <div class="links">
+      <a href="index.html#analyze">Analyze</a>
+      <a href="index.html#explain">Explainability</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

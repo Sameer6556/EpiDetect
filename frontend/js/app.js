@@ -1,651 +1,339 @@
 /**
- * Frontend logic for the dashboard.
- * This handles all the UI interactions, fetching predictions from the Python API,
- * and drawing the charts using Chart.js.
+ * EpiDetect frontend.
+ * Signal loading, prediction, explainability images, and the hero EEG monitor.
  */
 
-// Dynamically set API URL. If on Vercel, replace with your Render URL.
-// Otherwise, it automatically points to the same server it's hosted on.
-const API = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-    ? "http://localhost:5000"
-    : window.location.origin;
+// Same origin in production (Flask serves this page and the API together);
+// localhost:5000 during local development.
+const API = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
+  ? "http://localhost:5000"
+  : location.origin;
 
+const C = {
+  text: "#0e1013", muted: "#656a73", grid: "#eef0f2",
+  accent: "#3a5cdb", danger: "#e5484d", success: "#2f9e64", inset: "#f5f6f8",
+};
 
-
-// Grab all the HTML elements we need to interact with
-const apiStatusDot = document.querySelector(".status-dot");
-const apiStatusText = document.querySelector(".status-text");
 const loadingOverlay = document.getElementById("loadingOverlay");
 const loadingText = document.getElementById("loadingText");
 const chartWrapper = document.getElementById("chartWrapper");
 const btnAnalyze = document.getElementById("btnAnalyze");
 const resultDisplay = document.getElementById("resultDisplay");
 const confSection = document.getElementById("confidenceSection");
-const confValue = document.getElementById("confValue");
-const quickStats = document.getElementById("quickStats");
-const shapImg = document.getElementById("shapImg");
-const shapPlaceholder = document.getElementById("shapPlaceholder");
-const gradcamImg = document.getElementById("gradcamImg");
-const gradcamPlaceholder = document.getElementById("gradcamPlaceholder");
-const waterfallImg = document.getElementById("waterfallImg");
-const waterfallPlaceholder = document.getElementById("waterfallPlaceholder");
-const permImg = document.getElementById("permImg");
-const permPlaceholder = document.getElementById("permPlaceholder");
-const shapBarImg = document.getElementById("shapBarImg");
-const shapBarPlaceholder = document.getElementById("shapBarPlaceholder");
+const chartTag = document.getElementById("chartTag");
 
-// Global variables to hold the current app state
+const xai = {
+  waterfall: [document.getElementById("waterfallImg"), document.getElementById("waterfallPlaceholder")],
+  shap: [document.getElementById("shapImg"), document.getElementById("shapPlaceholder")],
+  importance: [document.getElementById("gradcamImg"), document.getElementById("gradcamPlaceholder")],
+  perm: [document.getElementById("permImg"), document.getElementById("permPlaceholder")],
+  shapBar: [document.getElementById("shapBarImg"), document.getElementById("shapBarPlaceholder")],
+};
+
 let eegChart = null;
-let metricsChart = null;
-let confChart = null;
-let currentEEG = null;    // raw EEG array for analysis
-let currentMetrics = {};      // metrics from /metrics endpoint
+let currentEEG = null;
 
-// Function to check if the Python backend is running
-async function checkApiHealth() {
-    try {
-        const res = await fetch(`${API}/health`, { signal: AbortSignal.timeout(3000) });
-        const data = await res.json();
-        if (data.status === "ok") {
-            apiStatusDot.className = "status-dot online";
-            apiStatusText.textContent = data.model_ready ? "API Ready · Model Loaded" : "API Ready · No Model";
-        }
-    } catch {
-        apiStatusDot.className = "status-dot offline";
-        apiStatusText.textContent = "API Offline";
-    }
+// ---------- EEG waveform (result panel) ----------
+
+function renderEEGChart(values, isSeizure = null) {
+  chartWrapper.style.display = "block";
+  const ctx = document.getElementById("eegChart").getContext("2d");
+  if (eegChart) eegChart.destroy();
+
+  const color = isSeizure === true ? C.danger : isSeizure === false ? C.success : C.accent;
+
+  eegChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: values.map((_, i) => i),
+      datasets: [{
+        data: values,
+        borderColor: color,
+        backgroundColor: color + "14",
+        borderWidth: 1,
+        pointRadius: 0,
+        tension: 0.2,
+        fill: true,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 400 },
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: {
+          ticks: { color: C.muted, maxTicksLimit: 8, font: { size: 10 } },
+          grid: { color: C.grid },
+          title: { display: true, text: "Sample", color: C.muted, font: { size: 10 } },
+        },
+        y: {
+          ticks: { color: C.muted, font: { size: 10 } },
+          grid: { color: C.grid },
+          title: { display: true, text: "Amplitude (norm.)", color: C.muted, font: { size: 10 } },
+        },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#fff", titleColor: C.text, bodyColor: C.text,
+          borderColor: C.grid, borderWidth: 1,
+          callbacks: { label: (c) => ` ${c.parsed.y.toFixed(4)}` },
+        },
+      },
+    },
+  });
+
+  btnAnalyze.disabled = false;
+  if (chartTag) chartTag.textContent = `${values.length} samples · 173.61 Hz`;
 }
 
-// Draw the main EEG waveform chart
-function renderEEGChart(values, label = "EEG Signal", isSeizure = null) {
-    chartWrapper.style.display = "block";
-    const canvas = document.getElementById("eegChart");
-    const ctx = canvas.getContext("2d");
+// ---------- confidence ring ----------
 
-    if (eegChart) eegChart.destroy();
-
-    const color = isSeizure === true ? "#ef4444"
-        : isSeizure === false ? "#10b981"
-            : "#7c3aed";
-
-    const n = values.length;
-    const labels = Array.from({ length: n }, (_, i) => i);
-
-    eegChart = new Chart(ctx, {
-        type: "line",
-        data: {
-            labels,
-            datasets: [{
-                label,
-                data: values,
-                borderColor: color,
-                backgroundColor: color + "15",
-                borderWidth: 1.2,
-                pointRadius: 0,
-                tension: 0.2,
-                fill: true,
-            }],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 600, easing: "easeOutQuart" },
-            interaction: { mode: "index", intersect: false },
-            scales: {
-                x: {
-                    display: true,
-                    ticks: { color: "#475569", maxTicksLimit: 8, font: { size: 10 } },
-                    grid: { color: "rgba(255,255,255,0.04)" },
-                    title: { display: true, text: "Sample", color: "#475569", font: { size: 10 } },
-                },
-                y: {
-                    display: true,
-                    ticks: { color: "#475569", font: { size: 10 } },
-                    grid: { color: "rgba(255,255,255,0.04)" },
-                    title: { display: true, text: "Amplitude (norm.)", color: "#475569", font: { size: 10 } },
-                },
-            },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: "#0f0f1a",
-                    borderColor: color,
-                    borderWidth: 1,
-                    callbacks: {
-                        label: ctx => ` ${ctx.parsed.y.toFixed(4)}`,
-                    },
-                },
-            },
-        },
-    });
-
-    btnAnalyze.disabled = false;
-
-    // Update chart tag
-    const tag = document.getElementById("chartTag");
-    if (tag) {
-        tag.textContent = `${values.length} samples · 173.61 Hz · Bonn`;
-    }
-}
-
-// Draw the circular confidence score using HTML Canvas
 function renderConfidenceRing(pct, isSeizure) {
-    const canvas = document.getElementById("confidenceRing");
-    const ctx = canvas.getContext("2d");
-    const cx = 80, cy = 80, r = 60, lw = 10;
+  const ctx = document.getElementById("confidenceRing").getContext("2d");
+  const cx = 66, cy = 66, r = 52, lw = 9;
+  ctx.clearRect(0, 0, 132, 132);
 
-    ctx.clearRect(0, 0, 160, 160);
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.strokeStyle = C.inset;
+  ctx.lineWidth = lw;
+  ctx.stroke();
 
-    // Background ring
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
-    ctx.lineWidth = lw;
-    ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (pct / 100) * 2 * Math.PI);
+  ctx.strokeStyle = isSeizure ? C.danger : C.success;
+  ctx.lineWidth = lw;
+  ctx.lineCap = "round";
+  ctx.stroke();
 
-    // Filled arc
-    const color = isSeizure ? "#ef4444" : "#10b981";
-    const end = -Math.PI / 2 + (pct / 100) * 2 * Math.PI;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, -Math.PI / 2, end);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw;
-    ctx.lineCap = "round";
-    ctx.stroke();
-
-    // Centre text
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 22px JetBrains Mono, monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(`${pct.toFixed(0)}%`, cx, cy);
+  ctx.fillStyle = C.text;
+  ctx.font = "700 21px Inter, -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${pct.toFixed(0)}%`, cx, cy);
 }
 
-// Update the UI with the prediction from the backend
+// ---------- prediction ----------
+
 function renderResult(data) {
-    const isSeizure = data.prediction === "Seizure";
+  const isSeizure = data.prediction === "Seizure";
 
-    // Banner
-    resultDisplay.innerHTML = `
-    <div class="result-banner ${isSeizure ? "seizure" : "normal"}">
-      <span class="result-emoji">${isSeizure ? "⚡" : "✅"}</span>
-      <div class="result-label">${isSeizure ? "Seizure Detected!" : "Normal EEG"}</div>
-      <div class="result-sub">
-        ${isSeizure
-            ? "Epileptic activity detected — immediate attention recommended"
-            : "No seizure activity detected in this segment"}
+  resultDisplay.innerHTML = `
+    <div class="verdict ${isSeizure ? "seizure" : "normal"}">
+      <span class="v-dot"></span>
+      <div>
+        <div class="v-label">${isSeizure ? "Seizure detected" : "No seizure detected"}</div>
+        <div class="v-sub">${isSeizure
+          ? "Epileptiform activity is present in this segment."
+          : "This segment shows non-seizure activity."}</div>
       </div>
-    </div>
-  `;
+    </div>`;
 
-    // Update EEG chart colour
-    if (currentEEG && eegChart) {
-        renderEEGChart(currentEEG, "EEG Signal", isSeizure);
-    }
+  if (currentEEG) renderEEGChart(currentEEG, isSeizure);
 
-    // Confidence ring
-    confSection.style.display = "flex";
-    confValue.textContent = `${data.confidence}%`;
-    renderConfidenceRing(data.confidence, isSeizure);
+  confSection.style.display = "flex";
+  renderConfidenceRing(data.confidence, isSeizure);
 
-    // Quick stats
-    quickStats.style.display = "grid";
-    document.getElementById("qPred").textContent = data.prediction;
-    document.getElementById("qPred").style.color = isSeizure ? "var(--danger)" : "var(--success)";
-    document.getElementById("qProb").textContent = `${(data.probability * 100).toFixed(1)}%`;
-    document.getElementById("qConf").textContent = `${data.confidence}%`;
+  loadXAIImages();
 
-    // XAI images — fetch global charts from backend static endpoints
-    loadXAIImages();
-
-    // Per-input SHAP waterfall (from /predict response)
-    if (data.shap_waterfall_img) {
-        waterfallImg.src = `data:image/png;base64,${data.shap_waterfall_img}`;
-        waterfallImg.style.display = "block";
-        waterfallPlaceholder.style.display = "none";
-    }
-
-    // Hero stat pills
-    const metricsResult = currentMetrics.bonn || Object.values(currentMetrics)[0] || {};
-    document.getElementById("statAcc").querySelector("span").textContent =
-        metricsResult.accuracy
-            ? `${(metricsResult.accuracy * 100).toFixed(1)}%`
-            : "—";
+  if (data.shap_waterfall_img) {
+    showImage(xai.waterfall, `data:image/png;base64,${data.shap_waterfall_img}`);
+  }
 }
 
-// Fetch the generated plots for the Explain section
+function showImage([img, ph], src) { img.src = src; img.style.display = "block"; ph.style.display = "none"; }
+function hideImage([img, ph]) { img.style.display = "none"; ph.style.display = "block"; }
+
 async function loadXAIImages() {
-    // SHAP summary beeswarm
+  const jobs = [
+    ["/xai/shap", xai.shap],
+    ["/xai/importance", xai.importance],
+    ["/xai/permutation", xai.perm],
+    ["/xai/shap-bar", xai.shapBar],
+  ];
+  for (const [path, target] of jobs) {
     try {
-        const shapRes = await fetch(`${API}/xai/shap?t=${Date.now()}`);
-        if (shapRes.ok) {
-            const blob = await shapRes.blob();
-            shapImg.src = URL.createObjectURL(blob);
-            shapImg.style.display = "block";
-            shapPlaceholder.style.display = "none";
-        }
+      const res = await fetch(`${API}${path}?t=${Date.now()}`);
+      if (res.ok) showImage(target, URL.createObjectURL(await res.blob()));
     } catch { /* keep placeholder */ }
-
-    // Feature importance bar chart
-    try {
-        const impRes = await fetch(`${API}/xai/importance?t=${Date.now()}`);
-        if (impRes.ok) {
-            const blob = await impRes.blob();
-            gradcamImg.src = URL.createObjectURL(blob);
-            gradcamImg.style.display = "block";
-            gradcamPlaceholder.style.display = "none";
-        }
-    } catch { /* keep placeholder */ }
-
-    // Permutation importance
-    try {
-        const permRes = await fetch(`${API}/xai/permutation?t=${Date.now()}`);
-        if (permRes.ok) {
-            const blob = await permRes.blob();
-            permImg.src = URL.createObjectURL(blob);
-            permImg.style.display = "block";
-            permPlaceholder.style.display = "none";
-        }
-    } catch { /* keep placeholder */ }
-
-    // SHAP bar chart
-    try {
-        const shapBarRes = await fetch(`${API}/xai/shap-bar?t=${Date.now()}`);
-        if (shapBarRes.ok) {
-            const blob = await shapBarRes.blob();
-            shapBarImg.src = URL.createObjectURL(blob);
-            shapBarImg.style.display = "block";
-            shapBarPlaceholder.style.display = "none";
-        }
-    } catch { /* keep placeholder */ }
+  }
 }
 
-// Send the loaded EEG signal to the API for classification
+// ---------- actions ----------
+
 async function analyzeSignal() {
-    if (!currentEEG) {
-        alert("Please load or upload an EEG signal first.");
-        return;
-    }
-    showOverlay("Analyzing EEG signal…");
-
-    try {
-        const res = await fetch(`${API}/predict`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ eeg: Array.from(currentEEG), dataset: "bonn" }),
-        });
-        const data = await res.json();
-
-        if (data.error) throw new Error(data.error);
-        renderResult(data);
-    } catch (err) {
-        resultDisplay.innerHTML = `
-      <div style="color:var(--danger); text-align:center; padding:20px;">
-        ⚠️ ${err.message || "Analysis failed. Is the Flask API running?"}
-      </div>`;
-    } finally {
-        hideOverlay();
-    }
-}
-
-// Load a sample signal when the user clicks the demo buttons
-async function loadDemo(isSeizure) {
-    showOverlay(isSeizure ? "Loading seizure sample…" : "Loading normal sample…");
-    try {
-        const res = await fetch(`${API}/demo?seizure=${isSeizure}&dataset=bonn&seed=${Math.floor(Math.random() * 50)}`);
-        const data = await res.json();
-
-        if (data.eeg_values && data.eeg_values.length > 0) {
-            currentEEG = data.eeg_values;
-            // Only render the waveform — do NOT show prediction yet
-            renderEEGChart(currentEEG, `EEG Signal (${isSeizure ? "Seizure" : "Normal"} Sample)`);
-            clearResult();
-            btnAnalyze.disabled = false;
-        } else {
-            throw new Error("No EEG data returned from API");
-        }
-    } catch (err) {
-        resultDisplay.innerHTML = `
-      <div style="color:var(--danger); text-align:center; padding:20px;">
-        ⚠️ ${err.message || "Could not load demo. Is the Flask API running?"}
-      </div>`;
-    } finally {
-        hideOverlay();
-    }
-}
-
-/**
- * Reset the result panel to its initial "waiting" state.
- */
-function clearResult() {
-    resultDisplay.innerHTML = `
-      <div style="height:100px;display:flex;align-items:center;color:var(--text-faint)">
-        Signal loaded. Click <strong style="margin:0 0.35em">Process Signal Sequence</strong> to run diagnosis.
-      </div>`;
-    confSection.style.display = "none";
-    // Reset XAI placeholders
-    shapImg.style.display = "none";
-    shapPlaceholder.style.display = "block";
-    gradcamImg.style.display = "none";
-    gradcamPlaceholder.style.display = "block";
-    waterfallImg.style.display = "none";
-    waterfallPlaceholder.style.display = "block";
-    if (permImg) { permImg.style.display = "none"; permPlaceholder.style.display = "block"; }
-    if (shapBarImg) { shapBarImg.style.display = "none"; shapBarPlaceholder.style.display = "block"; }
-}
-
-// Offline synthetic EEG (no API required for basic demo)
-function generateOfflineEEG(isSeizure) {
-    const n = 256;
-    const fs = 173.61;
-    const channels = 1;
-    const dt = 1 / fs;
-
-    function genChannel(isSz, phaseOffset = 0) {
-        const arr = new Float32Array(n);
-        for (let i = 0; i < n; i++) {
-            const t = i * dt;
-            if (isSz) {
-                const amp = 0.4 + (i / n) * 1.8;
-                arr[i] = amp * Math.sin(2 * Math.PI * 4 * t + phaseOffset)
-                    + 0.4 * amp * Math.sin(2 * Math.PI * 8 * t + phaseOffset)
-                    + (Math.random() - 0.5) * 0.25;
-            } else {
-                arr[i] = 0.35 * Math.sin(2 * Math.PI * 10 * t + 0.5 + phaseOffset)
-                    + 0.25 * Math.sin(2 * Math.PI * 20 * t + 1.0 + phaseOffset)
-                    + 0.15 * Math.sin(2 * Math.PI * 6 * t + 2.0 + phaseOffset)
-                    + (Math.random() - 0.5) * 0.15;
-            }
-        }
-        return Array.from(arr);
-    }
-
-    if (channels > 1) {
-        // Return multi-channel as array of arrays
-        const result = [];
-        for (let ch = 0; ch < channels; ch++) {
-            result.push(genChannel(isSeizure, ch * 0.3));
-        }
-        return result;
-    }
-    return genChannel(isSeizure);
-}
-
-// ═══════════════════════════════════════════════════════════
-//  File Upload
-// ═══════════════════════════════════════════════════════════
-async function handleFile(file) {
-    if (!file) return;
-    if (!file.name.endsWith(".csv") && !file.name.endsWith(".txt")) {
-        alert("Please upload a .csv or .txt file");
-        return;
-    }
-
-    showOverlay(`Loading ${file.name}…`);
-
-    try {
-        const text = await file.text();
-        const nums = parseCSV(text);
-        if (nums.length > 0) {
-            currentEEG = nums;
-            renderEEGChart(currentEEG, file.name);
-            clearResult();
-            btnAnalyze.disabled = false;
-        } else {
-            throw new Error("Could not parse numeric values from file");
-        }
-    } catch (err) {
-        alert(`File load failed: ${err.message}`);
-    } finally {
-        hideOverlay();
-    }
-}
-
-function parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/);
-    const nums = [];
-    for (const line of lines) {
-        // Handle both comma-separated and single-value-per-line (Bonn .txt format)
-        for (const cell of line.split(/[,\t\s]+/)) {
-            const v = parseFloat(cell.trim());
-            if (!isNaN(v)) nums.push(v);
-        }
-    }
-    return nums;
-}
-
-// ═══════════════════════════════════════════════════════════
-//  Hero animated wave
-// ═══════════════════════════════════════════════════════════
-function animateHeroWave() {
-    const canvas = document.getElementById("heroWave");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const W = canvas.parentElement.offsetWidth;
-    const H = 80;
-    canvas.width = W; canvas.height = H;
-    let t = 0;
-
-    function draw() {
-        ctx.clearRect(0, 0, W, H);
-        const grad = ctx.createLinearGradient(0, 0, W, 0);
-        grad.addColorStop(0, "rgba(124,58,237,0.8)");
-        grad.addColorStop(0.5, "rgba(6,182,212,0.8)");
-        grad.addColorStop(1, "rgba(124,58,237,0.8)");
-
-        ctx.beginPath();
-        ctx.moveTo(0, H / 2);
-        for (let x = 0; x < W; x++) {
-            const tx = x / W;
-            const y = H / 2
-                + Math.sin((tx * 8 + t) * Math.PI * 2) * 12
-                + Math.sin((tx * 3 + t * 0.7) * Math.PI * 2) * 8
-                + Math.sin((tx * 15 + t * 1.3) * Math.PI * 2) * 4;
-            ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        t += 0.008;
-        requestAnimationFrame(draw);
-    }
-    draw();
-}
-
-// ═══════════════════════════════════════════════════════════
-//  Metrics
-// ═══════════════════════════════════════════════════════════
-async function loadMetrics() {
-    try {
-        const res = await fetch(`${API}/metrics`);
-        const data = await res.json();
-
-        // Ensure there are actual metrics before rendering
-        if (data && data.results) {
-            currentMetrics = {
-                bonn: {
-                    accuracy: (data.results.Accuracy_mean || 0) / 100,
-                    sensitivity: (data.results.Recall_mean || 0) / 100,
-                    specificity: (data.results.Specificity_mean || 0) / 100,
-                    precision: (data.results.Precision_mean || 0) / 100,
-                    f1: (data.results.F1_Score_mean || 0) / 100,
-                    roc_auc: (data.results.AUC_ROC_mean || 0) / 100,
-                    kappa: (data.results.Kappa_mean || 0) / 100
-                }
-            };
-            renderMetrics();
-        } else if (data && Object.keys(data).length > 0) {
-            currentMetrics = data;
-            renderMetrics();
-        } else {
-            throw new Error("No metrics. Train model to see results.");
-        }
-    } catch {
-        currentMetrics = {};
-        const grid = document.getElementById("metricsGrid");
-        if (grid) grid.innerHTML = "<p style='color:var(--text-faint)'>No metrics found in backend. Please train the model to generate evaluation metrics.</p>";
-    }
-}
-
-function renderMetrics() {
-    const m = currentMetrics.bonn || Object.values(currentMetrics)[0];
-    const grid = document.getElementById("metricsGrid");
-    if (!m) { grid.innerHTML = "<p style='color:var(--text-faint)'>No metrics available yet.</p>"; return; }
-
-    const items = [
-        { key: "accuracy", label: "Accuracy" },
-        { key: "sensitivity", label: "Sensitivity" },
-        { key: "specificity", label: "Specificity" },
-        { key: "precision", label: "Precision" },
-        { key: "f1", label: "F1-Score" },
-        { key: "roc_auc", label: "ROC-AUC" },
-        { key: "kappa", label: "Cohen's Kappa" },
-    ];
-
-    grid.innerHTML = items
-        .filter(it => m[it.key] !== undefined)
-        .map(({ key, label }) => {
-            const v = m[key];
-            const pct = (v * 100).toFixed(2);
-            return `
-        <div class="metric-card">
-          <div class="m-label">${label}</div>
-          <div class="m-value">${pct}%</div>
-          <div class="m-bar"><div class="m-fill" style="width:${pct}%"></div></div>
-        </div>`;
-        }).join("");
-
-    // Update hero stats
-    if (m.accuracy) document.getElementById("statAcc").querySelector("span").textContent = `${(m.accuracy * 100).toFixed(1)}%`;
-    if (m.sensitivity) document.getElementById("statSens").querySelector("span").textContent = `${(m.sensitivity * 100).toFixed(1)}%`;
-    if (m.roc_auc) document.getElementById("statAUC").querySelector("span").textContent = `${(m.roc_auc * 100).toFixed(1)}%`;
-
-    renderMetricsBar(m);
-}
-
-function renderMetricsBar(m) {
-    const canvas = document.getElementById("metricsBarChart");
-    if (!canvas) return;
-    if (metricsChart) metricsChart.destroy();
-
-    const labels = ["Accuracy", "Sensitivity", "Specificity", "Precision", "F1", "ROC-AUC", "Kappa"];
-    const values = [m.accuracy, m.sensitivity, m.specificity, m.precision, m.f1, m.roc_auc, m.kappa]
-        .map(v => v !== undefined ? +(v * 100).toFixed(2) : 0);
-
-    metricsChart = new Chart(canvas.getContext("2d"), {
-        type: "bar",
-        data: {
-            labels,
-            datasets: [{
-                label: "Score (%)",
-                data: values,
-                backgroundColor: [
-                    "rgba(124,58,237,0.7)", "rgba(6,182,212,0.7)", "rgba(16,185,129,0.7)",
-                    "rgba(245,158,11,0.7)", "rgba(239,68,68,0.7)", "rgba(139,92,246,0.7)",
-                    "rgba(56,189,248,0.7)",
-                ],
-                borderRadius: 6,
-                borderSkipped: false,
-            }],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 800, easing: "easeOutQuart" },
-            scales: {
-                x: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#94a3b8", font: { size: 11 } } },
-                y: { min: 80, max: 100, grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#94a3b8", callback: v => `${v}%` } },
-            },
-            plugins: {
-                legend: { display: false },
-                tooltip: { callbacks: { label: c => ` ${c.parsed.y.toFixed(2)}%` } },
-            },
-        },
+  if (!currentEEG) return;
+  showOverlay("Analyzing signal…");
+  try {
+    const res = await fetch(`${API}/predict`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eeg: Array.from(currentEEG) }),
     });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    renderResult(data);
+  } catch (err) {
+    resultDisplay.innerHTML = `<div class="result-empty" style="color:var(--red)">${err.message || "Analysis failed."}</div>`;
+  } finally {
+    hideOverlay();
+  }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  Overlay helpers
-// ═══════════════════════════════════════════════════════════
-function showOverlay(msg = "Processing…") {
-    loadingText.textContent = msg;
-    loadingOverlay.style.display = "flex";
+async function loadDemo(isSeizure) {
+  showOverlay(isSeizure ? "Loading seizure sample…" : "Loading normal sample…");
+  try {
+    const res = await fetch(`${API}/demo?seizure=${isSeizure}&seed=${Math.floor(Math.random() * 50)}`);
+    const data = await res.json();
+    if (!data.eeg_values || !data.eeg_values.length) throw new Error("No signal returned.");
+    currentEEG = data.eeg_values;
+    renderEEGChart(currentEEG);
+    clearResult(true);
+  } catch (err) {
+    resultDisplay.innerHTML = `<div class="result-empty" style="color:var(--red)">${err.message}</div>`;
+  } finally {
+    hideOverlay();
+  }
 }
+
+function clearResult(signalLoaded = false) {
+  resultDisplay.innerHTML = `<div class="result-empty">${signalLoaded
+    ? "Signal ready. Click Run analysis."
+    : "Load a signal to see the prediction."}</div>`;
+  confSection.style.display = "none";
+  Object.values(xai).forEach(hideImage);
+}
+
+// ---------- file upload ----------
+
+async function handleFile(file) {
+  if (!file) return;
+  if (!/\.(csv|txt)$/i.test(file.name)) { alert("Please upload a .csv or .txt file."); return; }
+  showOverlay(`Loading ${file.name}…`);
+  try {
+    const nums = parseSignal(await file.text());
+    if (!nums.length) throw new Error("No numeric values found.");
+    currentEEG = nums;
+    renderEEGChart(currentEEG);
+    clearResult(true);
+    if (chartTag) chartTag.textContent = file.name;
+  } catch (err) {
+    alert(`Could not read file: ${err.message}`);
+  } finally {
+    hideOverlay();
+  }
+}
+
+function parseSignal(text) {
+  const nums = [];
+  for (const line of text.trim().split(/\r?\n/)) {
+    for (const cell of line.split(/[,\t\s]+/)) {
+      const v = parseFloat(cell);
+      if (!isNaN(v)) nums.push(v);
+    }
+  }
+  return nums;
+}
+
+// ---------- hero EEG monitor ----------
+
+function animateHeroEEG() {
+  const canvas = document.getElementById("heroEEG");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const N = 260;
+  const buf = new Array(N).fill(0);
+  let t = 0;
+
+  function sample() {
+    let v = Math.sin(t * 0.30) * 0.18 + Math.sin(t * 0.12) * 0.12 + (Math.random() - 0.5) * 0.07;
+    const ph = t % 48;                                    // periodic spike-and-wave
+    if (ph < 4) v += Math.exp(-Math.pow(ph - 1.6, 2) / 0.5) * 0.92;
+    if (ph >= 4 && ph < 13) v -= Math.exp(-Math.pow(ph - 8, 2) / 7) * 0.30;
+    return v;
+  }
+
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, mid = h / 2;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(14,16,19,0.045)";
+    ctx.lineWidth = 1;
+    for (let x = w % 26; x < w; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = mid % 26; y < h; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    buf.push(sample()); buf.shift(); t += 1;
+
+    const amp = h * 0.34;
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = (i / (N - 1)) * w;
+      const y = mid - buf[i] * amp;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = C.accent;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    const ly = mid - buf[N - 1] * amp;
+    ctx.beginPath();
+    ctx.arc(w - 2, ly, 3.2, 0, 2 * Math.PI);
+    ctx.fillStyle = C.accent;
+    ctx.fill();
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ---------- overlay ----------
+
+function showOverlay(msg) { loadingText.textContent = msg; loadingOverlay.style.display = "flex"; }
 function hideOverlay() { loadingOverlay.style.display = "none"; }
 
-// ═══════════════════════════════════════════════════════════
-//  Event Listeners
-// ═══════════════════════════════════════════════════════════
+// ---------- init ----------
+
 document.addEventListener("DOMContentLoaded", () => {
-    // API check
-    checkApiHealth();
-    setInterval(checkApiHealth, 30000);
+  animateHeroEEG();
 
-    // Fade-in animations on scroll
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("active");
-                observer.unobserve(entry.target); // only animate once
-            }
-        });
-    }, { threshold: 0.1 });
-    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
-
-    // Start hero wave
-    animateHeroWave();
-
-    // Load metrics
-    loadMetrics();
-
-    // Demo buttons
+  if (btnAnalyze) {
     document.getElementById("btnDemoSeizure").addEventListener("click", () => loadDemo(true));
     document.getElementById("btnDemoNormal").addEventListener("click", () => loadDemo(false));
-
-    // Analyze button
     btnAnalyze.addEventListener("click", analyzeSignal);
 
-    // Remove datasetSelector block
+    document.getElementById("fileInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
 
-    // File input
-    document.getElementById("fileInput").addEventListener("change", e => {
-        if (e.target.files[0]) handleFile(e.target.files[0]);
+    const zone = document.getElementById("uploadZone");
+    zone.addEventListener("click", () => document.getElementById("fileInput").click());
+    zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+      handleFile(e.dataTransfer.files[0]);
     });
+  }
 
-    // Drag-and-drop
-    const uploadZone = document.getElementById("uploadZone");
-    uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.classList.add("drag-over"); });
-    uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
-    uploadZone.addEventListener("drop", e => {
+  document.querySelectorAll('.nav a[href^="#"], a.scroll-link').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const target = link.getAttribute("href");
+      if (target && target.startsWith("#")) {
         e.preventDefault();
-        uploadZone.classList.remove("drag-over");
-        const file = e.dataTransfer.files[0];
-        if (file) handleFile(file);
+        document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
+      }
     });
-
-
-
-    // Metrics dataset tabs
-    document.querySelectorAll(".mtab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".mtab-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            activeDataset = btn.dataset.mtab;
-            renderMetrics(activeDataset);
-        });
-    });
-
-    // Smooth nav scroll
-    document.querySelectorAll(".nav-link").forEach(link => {
-        link.addEventListener("click", e => {
-            const href = link.getAttribute("href");
-            if (href && href.startsWith("#")) {
-                e.preventDefault();
-                document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-                document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
-                link.classList.add("active");
-            }
-        });
-    });
+  });
 });

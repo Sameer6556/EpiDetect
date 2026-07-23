@@ -46,3 +46,7 @@ kaggle_notebook.py
 
 # Agents
 .agents/
+.claude/
+
+# Testing
+.pytest_cache/

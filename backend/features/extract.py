@@ -348,7 +348,10 @@ def extract_features_single(signal_data):
         iqr,
     ])
 
-    return aggregated
+    # Degenerate inputs (e.g. a flat/constant signal) make higher-order stats
+    # like skewness and kurtosis 0/0 = NaN. Sanitize here so the single-signal
+    # path used by the live API is as robust as the batch path.
+    return np.nan_to_num(aggregated, nan=0.0, posinf=0.0, neginf=0.0)
 
 
 def get_feature_names():

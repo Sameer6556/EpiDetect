@@ -1,26 +1,28 @@
 # Seizure Detection Backend — Dependencies
+# Versions pinned to the environment used to train and serialize the shipped model.
+# scikit-learn in particular must match, or the saved ensemble.pkl may fail to load.
 
 # Core scientific computing
-numpy
-scipy
+numpy==1.26.4
+scipy==1.17.1
 
 # Machine learning
-scikit-learn
-joblib
+scikit-learn==1.8.0
+joblib==1.5.3
 
 # Web API
-flask
-flask-cors
+flask==3.1.3
+flask-cors==6.0.2
 
 # Data handling
-pandas
+pandas==3.0.1
 
 # Visualization (used in training plots)
-matplotlib
-seaborn
+matplotlib==3.10.8
+seaborn==0.13.2
 
 # Explainability (XAI)
-shap
+shap==0.50.0
 
-# Production API
-gunicorn
+# Production API server
+gunicorn==23.0.0
