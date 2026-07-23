@@ -42,7 +42,7 @@ def _load_model():
     if os.path.exists(ENSEMBLE_PATH) and os.path.exists(SCALER_PATH):
         import sys
         try:
-            import sklearn._loss as _loss
+            import sklearn._loss.loss as _loss
             sys.modules['_loss'] = _loss
         except ImportError:
             pass
