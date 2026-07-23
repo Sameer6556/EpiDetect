@@ -6,11 +6,10 @@ services:
     name: epidetect
     runtime: python
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r backend/requirements.txt
     # The first prediction lazily loads the 47 MB ensemble and runs SHAP, so a
     # generous worker timeout avoids a cold-start request being killed.
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --timeout 120 --workers 1
+    startCommand: cd backend && gunicorn app:app --bind 0.0.0.0:$PORT --timeout 120 --workers 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
