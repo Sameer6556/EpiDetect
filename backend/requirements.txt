@@ -22,7 +22,7 @@ matplotlib==3.10.8
 seaborn==0.13.2
 
 # Explainability (XAI)
-shap==0.50.0
+shap==0.44.1
 
 # Production API server
 gunicorn==23.0.0
