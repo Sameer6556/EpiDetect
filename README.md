@@ -136,7 +136,6 @@ EpiDetect/
 │   ├── css/style.css         # Minimal white theme
 │   └── js/app.js             # API calls & Chart.js logic
 │
-├── docs/                     # Technical whitepaper & architecture diagrams
 ├── render.yaml · Procfile    # One-click deployment configs
 └── .github/workflows/ci.yml  # Continuous integration
 ```
