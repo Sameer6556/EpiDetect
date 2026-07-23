@@ -1,86 +1,208 @@
-# EpiDetect: Epileptic Seizure Detection System 🧠⚡
+# EpiDetect: Explainable Epileptic Seizure Detection
 
-This is my final year B.Tech project: an end-to-end machine learning system that detects epileptic seizures from EEG signals. 
+[![CI](https://github.com/Sameer6556/EpiDetect/actions/workflows/ci.yml/badge.svg)](https://github.com/Sameer6556/EpiDetect/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
+[![Code style: vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e.svg)](frontend/)
 
-Unlike black-box models, this system uses an ensemble of 8 different classifiers (Random Forest, SVM, Neural Nets, etc.) and features an **Explainable AI (XAI)** dashboard. It doesn't just tell doctors if a seizure is happening—it uses SHAP values to show *why* the model made that decision.
+An end-to-end machine learning system that detects epileptic seizures from raw EEG
+signals — and, unlike a black box, **explains every decision**. It combines a
+soft-voting ensemble of 8 classifiers with an Explainable AI (XAI) dashboard that
+uses SHAP to show *which* parts of the brain wave drove each prediction.
 
-## 🚀 Features
+> Pre-final-year B.Tech project. Achieves **99.40% accuracy** and **99.92% ROC-AUC** on the
+> Bonn University EEG dataset under 10-fold cross-validation.
 
-- **High Accuracy Models**: Achieves ~99.4% accuracy using a custom soft-voting ensemble across 5 different random seeds for stability.
-- **Advanced Signal Processing**: Extracts 732 features per signal (Wavelets, Frequency bands, Non-linear entropy) and selects the best 200 using Mutual Information & ANOVA.
-- **Explainable AI (XAI)**: Generates SHAP waterfall plots and beeswarm summaries to visualize which parts of the brain wave triggered the prediction.
-- **Interactive Dashboard**: A clean, modern web interface to upload EEG data, view live predictions, and explore the XAI insights.
-- **REST API Backend**: Flask-powered backend to handle the heavy lifting.
+---
 
-## 📊 Dataset & Results
+## Live Demo
 
-I trained the models using the **Bonn University EEG Dataset**. It contains 500 single-channel EEG segments (100 in each of the 5 classes: Z, O, N, F, S) sampled at 173.61 Hz.
+**→ [epidetect.onrender.com](https://epidetect.onrender.com/)**
 
-**10-Fold Cross-Validation Performance:**
-* **Accuracy:** 99.40%
-* **Precision:** 99.09%
-* **Recall:** 98.00%
-* **F1 Score:** 98.47%
-* **AUC-ROC:** 99.90%
+> ⏳ Hosted on Render's free tier, which sleeps after ~15 minutes of inactivity. The
+> **first request may take ~30–50 seconds** to wake the server — after that it's instant.
 
-## 📂 Project Layout
+The Flask app serves both the REST API and the dashboard as a single service, so it
+deploys in one click from the included [`render.yaml`](render.yaml) blueprint:
 
-```text
-seizure-detection/
-├── backend/                  # Python/Flask Backend
-│   ├── config/               # Hyperparameters and paths
-│   ├── data/                 # Data loading scripts (and the Bonn dataset)
-│   ├── features/             # Feature extraction (wavelets, entropy, etc.)
-│   ├── models/               # The 8-classifier ensemble logic
-│   ├── preprocessing/        # Bandpass filters & z-score scaling
-│   ├── training/             # Cross-validation and evaluation pipeline
-│   ├── xai/                  # SHAP explanation generators
-│   ├── app.py                # Main Flask API Server
-│   └── main.py               # The script to train the model from scratch
-│
-└── frontend/                 # Vanilla HTML/CSS/JS Dashboard
-    ├── index.html            # The main UI
-    ├── css/style.css         # Styling 
-    └── js/app.js             # API calls and Chart.js logic
+[![Deploy to Render](https://img.shields.io/badge/Deploy%20to-Render-46E3B7?logo=render&logoColor=white)](https://render.com/deploy?repo=https://github.com/Sameer6556/EpiDetect)
+
+_(Or run it locally in ~2 minutes — see [How to Run](#-how-to-run).)_
+
+---
+
+## Highlights
+
+- **8-classifier soft-voting ensemble** — Random Forest, Extra Trees, Gradient
+  Boosting, Hist Gradient Boosting, SVM (RBF), MLP neural net, AdaBoost, and KNN —
+  averaged across **5 random seeds** for stability.
+- **Multi-domain signal processing** — extracts **720 features** per signal spanning
+  wavelet (DWT), time-domain, frequency-band, and non-linear/entropy domains, then
+  selects the **276 most informative** via a union of Mutual Information and ANOVA
+  F-test rankings.
+- **Explainable AI** — per-prediction SHAP waterfall plots (computed live) plus global
+  SHAP beeswarm, feature-importance, and permutation-importance views.
+- **Interactive dashboard** — upload EEG data or load samples, get a live diagnosis
+  with confidence, and explore the XAI insights. Clean, responsive, vanilla JS.
+- **Tested & CI-backed** — a `pytest` suite covers preprocessing, feature extraction,
+  and the API, and runs on every push via GitHub Actions.
+
+---
+
+## Results
+
+Evaluated with **10-fold stratified cross-validation** on the Bonn dataset
+(500 signals, 100 per class). Only **3 of 500 signals** were misclassified.
+
+| Metric              | Score (%)        |
+| ------------------- | ---------------- |
+| Accuracy            | **99.40** ± 0.92 |
+| Precision           | 99.09 ± 2.73     |
+| Recall (Sensitivity)| 98.00 ± 4.00     |
+| Specificity         | 99.75 ± 0.75     |
+| F1-Score            | 98.47 ± 2.34     |
+| ROC-AUC             | **99.92** ± 0.23 |
+| Cohen's Kappa       | 98.10 ± 2.91     |
+
+<table>
+  <tr>
+    <td width="50%"><img src="backend/results/roc_pr_curves.png" alt="ROC and Precision-Recall curves" /></td>
+    <td width="50%"><img src="backend/results/confusion_matrix.png" alt="Confusion matrix" /></td>
+  </tr>
+  <tr>
+    <td align="center"><em>ROC & Precision–Recall curves</em></td>
+    <td align="center"><em>Confusion matrix (3 errors / 500)</em></td>
+  </tr>
+</table>
+
+### Explainability (what the dashboard renders)
+
+<table>
+  <tr>
+    <td width="50%"><img src="backend/results/shap_summary.png" alt="SHAP beeswarm summary" /></td>
+    <td width="50%"><img src="backend/results/feature_importance.png" alt="Feature importance" /></td>
+  </tr>
+  <tr>
+    <td align="center"><em>SHAP beeswarm — global feature impact</em></td>
+    <td align="center"><em>Top feature contributors</em></td>
+  </tr>
+</table>
+
+---
+
+## How It Works
+
+```
+Raw EEG (4097 samples, 173.61 Hz)
+        │
+        ▼
+ Preprocessing        Butterworth 0.5–85 Hz bandpass (zero-phase) + z-score
+        │
+        ▼
+ Feature Extraction   16 segments × 120 features → 6 aggregations = 720 features
+        │             (DWT · time-domain · frequency bands · non-linear entropy)
+        ▼
+ Feature Selection    Mutual Information ∪ ANOVA F-test  →  276 features
+        │
+        ▼
+ Ensemble (×5 seeds)  RF · ExtraTrees · GB · HistGB · SVM · MLP · AdaBoost · KNN
+        │             soft-voting, multi-seed probability averaging
+        ▼
+ Prediction + SHAP    Seizure / Normal + confidence + live waterfall explanation
 ```
 
-## 💻 How to Run It
+---
 
-If you want to run this locally, you'll need Python 3.8+ installed.
+## Project Layout
 
-### 1. Backend Setup
+```text
+EpiDetect/
+├── backend/                  # Python / Flask backend
+│   ├── config/               # Hyperparameters and paths
+│   ├── data/                 # Data loading (Bonn dataset lives here, git-ignored)
+│   ├── features/             # Feature extraction (wavelets, entropy, etc.)
+│   ├── models/               # The 8-classifier ensemble logic
+│   ├── preprocessing/        # Bandpass filter & z-score scaling
+│   ├── training/             # Cross-validation & evaluation pipeline
+│   ├── xai/                  # SHAP explanation generators
+│   ├── results/              # Saved metrics, plots, and the trained model
+│   ├── tests/                # pytest suite (preprocessing, features, API)
+│   ├── app.py                # Flask API server
+│   └── main.py               # Train the model from scratch
+│
+├── frontend/                 # Vanilla HTML/CSS/JS dashboard
+│   ├── index.html            # Analyze · Explainability · Performance
+│   ├── about.html            # Project / method / dataset details
+│   ├── css/style.css         # Minimal white theme
+│   └── js/app.js             # API calls & Chart.js logic
+│
+├── report/                   # LaTeX project report (7 chapters)
+├── render.yaml · Procfile    # One-click deployment configs
+└── .github/workflows/ci.yml  # Continuous integration
+```
 
-First, navigate to the backend folder and install the required libraries:
+---
+
+## How to Run
+
+Requires **Python 3.11**.
+
+### 1. Install dependencies
 
 ```bash
 cd backend
 pip install -r requirements.txt
 ```
 
-*(Optional)* If you want to retrain the model from scratch, you can run the training script. It takes about 10-15 minutes depending on your CPU because of the ensemble and 10-fold CV:
+### 2. Start the app
+
+The single command below launches **both** the API server and the dashboard:
 
 ```bash
-python main.py
-```
-
-### Running the Application
-
-You only need to run one command to start both the API server and the frontend dashboard. Navigate to the backend folder and start `app.py`:
-
-```bash
-cd backend
 python app.py
 ```
 
-*The application will start running on `http://localhost:5000`. Open this URL in your browser to view the dashboard.*
+Then open **http://localhost:5000** in your browser. The trained model ships with the
+repo, so it works out of the box — no training required.
 
-## 🛠️ Built With
+### 3. (Optional) Retrain from scratch
 
-* **Machine Learning**: `scikit-learn`, `numpy`, `scipy`, `PyWavelets`
-* **Explainability**: `shap`
-* **Backend**: `Flask`, `Flask-CORS`
-* **Frontend**: `HTML5`, `CSS3`, `JavaScript`, `Chart.js`
+Place the Bonn dataset under `backend/data/bonn/` and run:
 
-## 📝 License
+```bash
+python main.py     # ~10-15 min on CPU (ensemble + 10-fold CV)
+```
 
-This project was built for academic purposes. Feel free to explore the code, use snippets for your own projects, and reach out if you have any questions!
+---
+
+## Testing
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite verifies signal preprocessing (shape, normalization, edge cases), feature
+extraction (720-feature contract, determinism, degenerate inputs), and the API
+endpoints (health, demo, metrics, prediction). CI runs it on every push.
+
+---
+
+## Built With
+
+- **Machine Learning**: `scikit-learn`, `numpy`, `scipy`
+- **Explainability**: `shap`
+- **Backend**: `Flask`, `Flask-CORS`, `gunicorn`
+- **Frontend**: `HTML5`, `CSS3`, `JavaScript`, `Chart.js`
+
+## Dataset
+
+Trained on the **Bonn University EEG Dataset** — 500 single-channel EEG segments
+(100 each in classes Z, O, N, F, S) sampled at 173.61 Hz. Sets Z/O/N/F are treated as
+non-seizure and S as seizure, giving a binary detection task.
+
+## License
+
+Released under the [MIT License](LICENSE). Built for academic purposes — feel free to
+explore, learn from, and build on it.
