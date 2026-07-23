@@ -40,6 +40,13 @@ def _load_model():
         return True
 
     if os.path.exists(ENSEMBLE_PATH) and os.path.exists(SCALER_PATH):
+        import sys
+        try:
+            import sklearn._loss as _loss
+            sys.modules['_loss'] = _loss
+        except ImportError:
+            pass
+        
         loaded = joblib.load(ENSEMBLE_PATH)
 
         # Could be a list of ensembles (multi-seed) or a single ensemble
