@@ -115,6 +115,18 @@ function renderConfidenceRing(pct, isSeizure) {
   ctx.fillText(`${pct.toFixed(0)}%`, cx, cy);
 }
 
+// Ease the ring from 0 up to the final confidence.
+function animateRing(target, isSeizure) {
+  if (prefersReducedMotion()) { renderConfidenceRing(target, isSeizure); return; }
+  const dur = 900, t0 = performance.now();
+  (function step(t) {
+    const p = Math.min((t - t0) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    renderConfidenceRing(target * eased, isSeizure);
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
 // ---------- prediction ----------
 
 function renderResult(data) {
@@ -134,13 +146,24 @@ function renderResult(data) {
   if (currentEEG) renderEEGChart(currentEEG, isSeizure);
 
   confSection.style.display = "flex";
-  renderConfidenceRing(data.confidence, isSeizure);
+  animateRing(data.confidence, isSeizure);
 
+  revealExplain();
   loadXAIImages();
 
   if (data.shap_waterfall_img) {
     showImage(xai.waterfall, `data:image/png;base64,${data.shap_waterfall_img}`);
   }
+}
+
+// The explainability section is hidden until the first prediction, then it
+// slides into view below the result.
+function revealExplain() {
+  const sec = document.getElementById("explain");
+  if (!sec || sec.dataset.shown) return;
+  sec.dataset.shown = "1";
+  sec.style.display = "";
+  sec.querySelectorAll(".reveal, .stagger").forEach((el) => el.classList.add("in"));
 }
 
 function showImage([img, ph], src) { img.src = src; img.style.display = "block"; ph.style.display = "none"; }
@@ -304,10 +327,111 @@ function animateHeroEEG() {
 function showOverlay(msg) { loadingText.textContent = msg; loadingOverlay.style.display = "flex"; }
 function hideOverlay() { loadingOverlay.style.display = "none"; }
 
+// ---------- interactions ----------
+
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// Count a number up from 0 when it scrolls into view.
+function countUp(el) {
+  if (el.dataset.done) return;
+  el.dataset.done = "1";
+  const to = parseFloat(el.dataset.count);
+  const dec = parseInt(el.dataset.decimals || "0", 10);
+  const suf = el.dataset.suffix || "";
+  const finalTxt = to.toFixed(dec) + suf;
+  // Skip the animation (and just show the final value) when motion is reduced
+  // or the tab is backgrounded, where requestAnimationFrame is paused.
+  if (prefersReducedMotion() || document.hidden) { el.textContent = finalTxt; return; }
+  const dur = 1100, t0 = performance.now();
+  (function tick(t) {
+    const p = Math.min((t - t0) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = (to * eased).toFixed(dec) + suf;
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = finalTxt;
+  })(t0);
+}
+
+// Reveal-on-scroll + trigger the count-ups and bar fills inside each element.
+function setupReveal() {
+  const targets = [...document.querySelectorAll(".reveal, .stagger")];
+  const activate = (el) => {
+    if (el.classList.contains("in")) return;
+    el.classList.add("in");
+    el.querySelectorAll("[data-count]").forEach(countUp);
+    el.querySelectorAll(".m-fill[data-w]").forEach((f) => { f.style.width = f.dataset.w + "%"; });
+  };
+  const inView = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.top < (window.innerHeight || 800) + 80 && r.bottom > 0;
+  };
+  if (!("IntersectionObserver" in window)) { targets.forEach(activate); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { activate(e.target); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.14, rootMargin: "0px 0px -40px 0px" });
+  targets.forEach((el) => io.observe(el));
+  // Safety net: never leave on-screen content hidden if the observer's first
+  // callback is delayed (also covers reduced-motion / edge browsers).
+  window.addEventListener("load", () => targets.forEach((el) => { if (inView(el)) activate(el); }));
+  setTimeout(() => targets.forEach((el) => { if (inView(el)) activate(el); }), 1200);
+}
+
+// Click any plot to open it full-size.
+function setupLightbox() {
+  const box = document.getElementById("lightbox");
+  if (!box) return;
+  const big = box.querySelector("img");
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest(".gallery figure img, .xai-figure img");
+    if (img && img.getAttribute("src")) {
+      big.src = img.src;
+      box.classList.add("open");
+    } else if (e.target === box || e.target === big) {
+      box.classList.remove("open");
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") box.classList.remove("open"); });
+}
+
+// Thin progress bar that tracks scroll depth.
+function setupScrollProgress() {
+  const bar = document.getElementById("scrollProgress");
+  if (!bar) return;
+  const onScroll = () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + "%";
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
+// Highlight the nav link for the section currently in view.
+function setupScrollSpy() {
+  const links = [...document.querySelectorAll('.nav a[href^="#"]')];
+  if (!links.length) return;
+  const sections = links.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach((s) => io.observe(s));
+}
+
 // ---------- init ----------
 
 document.addEventListener("DOMContentLoaded", () => {
   animateHeroEEG();
+  setupReveal();
+  setupLightbox();
+  setupScrollProgress();
+  setupScrollSpy();
 
   if (btnAnalyze) {
     document.getElementById("btnDemoSeizure").addEventListener("click", () => loadDemo(true));

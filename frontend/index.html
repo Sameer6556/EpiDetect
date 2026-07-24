@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add("js");</script>
   <title>EpiDetect · EEG Seizure Detection</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%233a5cdb'/><path d='M3 12h4l2.5-6 4 13 2.5-7h5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 <body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
 
 <header class="site-header">
   <div class="wrap">
@@ -23,7 +26,6 @@
     </a>
     <nav class="nav">
       <a href="#analyze" class="active">Analyze</a>
-      <a href="#explain">Explainability</a>
       <a href="about.html" class="btn-nav">About &amp; results</a>
     </nav>
   </div>
@@ -34,7 +36,7 @@
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-grid">
-      <div class="hero-copy">
+      <div class="hero-copy reveal">
         <span class="eyebrow">Explainable EEG analysis</span>
         <h1>Detect epileptic seizures from brain signals.</h1>
         <p class="hero-lead">An eight-model ensemble classifies EEG segments in seconds and highlights the exact signal features behind every prediction.</p>
@@ -43,12 +45,12 @@
           <a class="btn btn-lg" href="about.html">See how it works</a>
         </div>
         <div class="hero-metrics">
-          <div><b>99.4%</b><span>accuracy</span></div>
-          <div><b>8</b><span>classifiers</span></div>
-          <div><b>720</b><span>features</span></div>
+          <div><b data-count="99.4" data-decimals="1" data-suffix="%">99.4%</b><span>accuracy</span></div>
+          <div><b data-count="8">8</b><span>classifiers</span></div>
+          <div><b data-count="720">720</b><span>features</span></div>
         </div>
       </div>
-      <div class="hero-visual">
+      <div class="hero-visual reveal">
         <div class="eeg-monitor">
           <div class="top">
             <span>EEG · Bonn Set E</span>
@@ -63,13 +65,13 @@
   <!-- ANALYZE -->
   <section id="analyze" class="section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="eyebrow">Detection</span>
         <h2>EEG signal analysis</h2>
         <p>Load a Bonn-format EEG segment and classify it as seizure or non-seizure, with the model's confidence and the raw waveform.</p>
       </div>
 
-      <div class="analyze-grid">
+      <div class="analyze-grid stagger">
         <!-- input -->
         <div class="card">
           <div class="field-label">Dataset</div>
@@ -123,16 +125,16 @@
     </div>
   </section>
 
-  <!-- EXPLAINABILITY -->
-  <section id="explain" class="section alt">
+  <!-- EXPLAINABILITY (revealed after the first analysis) -->
+  <section id="explain" class="section alt" style="display:none">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="eyebrow">Explainability</span>
         <h2>Why the model decided</h2>
         <p>Every prediction comes with a per-signal breakdown, alongside the global patterns the model learned during evaluation.</p>
       </div>
 
-      <div class="xai-list">
+      <div class="xai-list stagger">
         <div class="xai-item">
           <div class="xai-top">
             <div>
@@ -211,10 +213,6 @@
 <footer class="site-footer">
   <div class="wrap">
     <span class="muted">EpiDetect · EEG seizure detection with explainable ML.</span>
-    <div class="links">
-      <a href="#analyze" class="scroll-link">Analyze</a>
-      <a href="about.html">About &amp; results</a>
-    </div>
   </div>
 </footer>
 
@@ -223,6 +221,8 @@
   <div class="msg" id="loadingText">Processing…</div>
 </div>
 
-<script src="js/app.js?v=5"></script>
+<div class="lightbox" id="lightbox"><img src="" alt="Enlarged view" /></div>
+
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add("js");</script>
   <title>About &amp; results · EpiDetect</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%233a5cdb'/><path d='M3 12h4l2.5-6 4 13 2.5-7h5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 <body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
 
 <header class="site-header">
   <div class="wrap">
@@ -22,7 +25,6 @@
     </a>
     <nav class="nav">
       <a href="index.html#analyze">Analyze</a>
-      <a href="index.html#explain">Explainability</a>
       <a href="about.html" class="btn-nav">About &amp; results</a>
     </nav>
   </div>
@@ -31,16 +33,16 @@
 <main>
 
   <div class="wrap">
-    <div class="about-hero">
+    <div class="about-hero reveal">
       <span class="eyebrow">About the project</span>
       <h1>Explainable EEG seizure detection</h1>
       <p class="lead">A pre-final-year B.Tech project that classifies EEG signals as seizure or
         non-seizure and explains each prediction with SHAP. Built on the Bonn University dataset.</p>
-      <div class="stat-row">
-        <div class="stat"><div class="n">99.4%</div><div class="l">Accuracy</div></div>
-        <div class="stat"><div class="n">720</div><div class="l">Features</div></div>
-        <div class="stat"><div class="n">8</div><div class="l">Classifiers</div></div>
-        <div class="stat"><div class="n">500</div><div class="l">Signals</div></div>
+      <div class="stat-row stagger">
+        <div class="stat"><div class="n" data-count="99.4" data-decimals="1" data-suffix="%">99.4%</div><div class="l">Accuracy</div></div>
+        <div class="stat"><div class="n" data-count="720">720</div><div class="l">Features</div></div>
+        <div class="stat"><div class="n" data-count="8">8</div><div class="l">Classifiers</div></div>
+        <div class="stat"><div class="n" data-count="500">500</div><div class="l">Signals</div></div>
       </div>
     </div>
   </div>
@@ -48,29 +50,29 @@
   <!-- PERFORMANCE -->
   <section class="section alt">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="eyebrow">Results</span>
         <h2>Performance</h2>
         <p>Ten-fold stratified cross-validation on the Bonn dataset. Only 3 of 500 signals were misclassified. Values are means across folds.</p>
       </div>
 
-      <div class="metrics-grid">
-        <div class="metric-card"><div class="m-label">Accuracy</div><div class="m-value">99.40%</div><div class="m-bar"><div class="m-fill" style="width:99.4%"></div></div></div>
-        <div class="metric-card"><div class="m-label">Sensitivity</div><div class="m-value">98.00%</div><div class="m-bar"><div class="m-fill" style="width:98%"></div></div></div>
-        <div class="metric-card"><div class="m-label">Specificity</div><div class="m-value">99.75%</div><div class="m-bar"><div class="m-fill" style="width:99.75%"></div></div></div>
-        <div class="metric-card"><div class="m-label">Precision</div><div class="m-value">99.09%</div><div class="m-bar"><div class="m-fill" style="width:99.09%"></div></div></div>
-        <div class="metric-card"><div class="m-label">F1-Score</div><div class="m-value">98.47%</div><div class="m-bar"><div class="m-fill" style="width:98.47%"></div></div></div>
-        <div class="metric-card"><div class="m-label">ROC-AUC</div><div class="m-value">99.92%</div><div class="m-bar"><div class="m-fill" style="width:99.92%"></div></div></div>
-        <div class="metric-card"><div class="m-label">Cohen's Kappa</div><div class="m-value">98.10%</div><div class="m-bar"><div class="m-fill" style="width:98.1%"></div></div></div>
+      <div class="metrics-grid stagger">
+        <div class="metric-card"><div class="m-label">Accuracy</div><div class="m-value" data-count="99.40" data-decimals="2" data-suffix="%">99.40%</div><div class="m-bar"><div class="m-fill" data-w="99.4"></div></div></div>
+        <div class="metric-card"><div class="m-label">Sensitivity</div><div class="m-value" data-count="98.00" data-decimals="2" data-suffix="%">98.00%</div><div class="m-bar"><div class="m-fill" data-w="98"></div></div></div>
+        <div class="metric-card"><div class="m-label">Specificity</div><div class="m-value" data-count="99.75" data-decimals="2" data-suffix="%">99.75%</div><div class="m-bar"><div class="m-fill" data-w="99.75"></div></div></div>
+        <div class="metric-card"><div class="m-label">Precision</div><div class="m-value" data-count="99.09" data-decimals="2" data-suffix="%">99.09%</div><div class="m-bar"><div class="m-fill" data-w="99.09"></div></div></div>
+        <div class="metric-card"><div class="m-label">F1-Score</div><div class="m-value" data-count="98.47" data-decimals="2" data-suffix="%">98.47%</div><div class="m-bar"><div class="m-fill" data-w="98.47"></div></div></div>
+        <div class="metric-card"><div class="m-label">ROC-AUC</div><div class="m-value" data-count="99.92" data-decimals="2" data-suffix="%">99.92%</div><div class="m-bar"><div class="m-fill" data-w="99.92"></div></div></div>
+        <div class="metric-card"><div class="m-label">Cohen's Kappa</div><div class="m-value" data-count="98.10" data-decimals="2" data-suffix="%">98.10%</div><div class="m-bar"><div class="m-fill" data-w="98.1"></div></div></div>
       </div>
 
-      <div class="gallery">
+      <div class="gallery two reveal">
         <figure>
-          <img src="assets/roc_pr_curves.png" alt="ROC and precision-recall curves" />
+          <div class="fig-img"><img src="assets/roc_pr_curves.png" alt="ROC and precision-recall curves" /></div>
           <figcaption><b>ROC &amp; precision-recall.</b> Near-perfect separation between classes.</figcaption>
         </figure>
         <figure>
-          <img src="assets/confusion_matrix.png" alt="Confusion matrix" />
+          <div class="fig-img"><img src="assets/confusion_matrix.png" alt="Confusion matrix" /></div>
           <figcaption><b>Confusion matrix.</b> 3 misclassifications across all 500 signals.</figcaption>
         </figure>
       </div>
@@ -80,11 +82,11 @@
   <!-- METHOD -->
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="eyebrow">Method</span>
         <h2>From raw signal to explained prediction</h2>
       </div>
-      <div class="pipeline">
+      <div class="pipeline stagger">
         <div class="step">
           <div class="step-n">1</div>
           <h4>Preprocess</h4>
@@ -107,16 +109,16 @@
         </div>
       </div>
 
-      <div class="domains">
+      <div class="domains stagger">
         <div class="domain"><b>Wavelet</b> <span class="c">75</span></div>
         <div class="domain"><b>Time-domain</b> <span class="c">17</span></div>
         <div class="domain"><b>Frequency</b> <span class="c">22</span></div>
         <div class="domain"><b>Non-linear</b> <span class="c">6</span></div>
       </div>
 
-      <div class="gallery" style="grid-template-columns:1fr;margin-top:2rem">
+      <div class="gallery one reveal" style="margin-top:2rem">
         <figure>
-          <img src="assets/shap_summary.png" alt="Global SHAP feature impact" />
+          <div class="fig-img tall"><img src="assets/shap_summary.png" alt="Global SHAP feature impact" /></div>
           <figcaption><b>Global SHAP summary.</b> The signal features with the largest influence on predictions across the test set.</figcaption>
         </figure>
       </div>
@@ -126,12 +128,12 @@
   <!-- ENSEMBLE -->
   <section class="section alt">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="eyebrow">Model</span>
         <h2>The ensemble</h2>
         <p>Eight classifiers combined by soft voting, averaged across five random seeds for stability.</p>
       </div>
-      <div class="chips">
+      <div class="chips stagger">
         <span>Random Forest</span>
         <span>Extra Trees</span>
         <span>Gradient Boosting</span>
@@ -147,12 +149,12 @@
   <!-- DATASET -->
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <span class="eyebrow">Data</span>
         <h2>Bonn University EEG dataset</h2>
         <p>500 single-channel segments, 100 per class, at 173.61 Hz. Sets A to D are non-seizure; Set E is seizure.</p>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap reveal">
         <table class="data-table">
           <thead>
             <tr><th>Set</th><th>Recording</th><th>State</th><th>Label</th></tr>
@@ -174,12 +176,12 @@
 <footer class="site-footer">
   <div class="wrap">
     <span class="muted">EpiDetect · EEG seizure detection with explainable ML.</span>
-    <div class="links">
-      <a href="index.html#analyze">Analyze</a>
-      <a href="index.html#explain">Explainability</a>
-    </div>
   </div>
 </footer>
+
+<div class="lightbox" id="lightbox"><img src="" alt="Enlarged view" /></div>
+
+<script src="js/app.js?v=8"></script>
 
 </body>
 </html>
