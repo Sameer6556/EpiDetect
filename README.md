@@ -10,7 +10,7 @@ signals — and, unlike a black box, **explains every decision**. It combines a
 soft-voting ensemble of 8 classifiers with an Explainable AI (XAI) dashboard that
 uses SHAP to show *which* parts of the brain wave drove each prediction.
 
-> Pre-final-year B.Tech project. Achieves **99.40% accuracy** and **99.92% ROC-AUC** on the
+> Started as a third-year project. The paper from it was accepted at IEEE SILCON 2026. Achieves **99.40% accuracy** and **99.92% ROC-AUC** on the
 > Bonn University EEG dataset under 10-fold cross-validation.
 
 ---
