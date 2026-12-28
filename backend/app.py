@@ -160,6 +160,9 @@ def demo():
     name = files[seed % len(files)]
     raw = np.loadtxt(os.path.join(folder, name))[:SIGNAL_LENGTH]
 
+    # The page asks for a sample first, so get the model ready while the visitor looks at it
+    threading.Thread(target=_load_model, daemon=True).start()
+
     return jsonify({
         "demo_mode": True,
         "requested": "seizure" if is_seizure else "normal",
