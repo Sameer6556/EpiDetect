@@ -1,188 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>document.documentElement.classList.add("js");</script>
-  <title>About &amp; results · EpiDetect</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%233a5cdb'/><path d='M3 12h4l2.5-6 4 13 2.5-7h5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results and method: EpiDetect</title>
+  <meta name="description" content="How EpiDetect finds seizures in EEG, how well it did in testing, and where it falls short.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EpiDetect: results and method">
+  <meta property="og:description" content="How EpiDetect finds seizures in EEG, how well it did in testing, and where it falls short.">
+  <meta property="og:url" content="https://epidetect.onrender.com/about.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1 13h5l3-9 5 17 3-8h6' fill='none' stroke='%231b1b1b' stroke-width='2.4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
-
-<div class="scroll-progress" id="scrollProgress"></div>
-
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html">
-      <span class="brand-mark">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4 15 2.5-8h4"/></svg>
-      </span>
-      EpiDetect
-    </a>
-    <nav class="nav">
-      <a href="index.html#analyze">Analyze</a>
-      <a href="about.html" class="btn-nav">About &amp; results</a>
-    </nav>
-  </div>
+<header>
+  <a class="name" href="index.html">EpiDetect</a>
+  <nav>
+    <a href="about.html" aria-current="page">Results and method</a>
+    <a href="https://github.com/Sameer6556/EpiDetect">Code</a>
+  </nav>
 </header>
 
-<main>
+<main class="text">
+  <h1>Results and method</h1>
+  <p class="intro">EpiDetect reads 23.6 seconds of EEG and says if it shows a seizure. A paper from this work was accepted at IEEE SILCON 2026.</p>
 
-  <div class="wrap">
-    <div class="about-hero reveal">
-      <span class="eyebrow">About the project</span>
-      <h1>Explainable EEG seizure detection</h1>
-      <p class="lead">Classifies EEG signals as seizure or non-seizure and explains each prediction
-        with SHAP. Built on the Bonn University dataset. It started as a third-year project, and
-        the paper from it was accepted at IEEE SILCON 2026.</p>
-      <div class="stat-row stagger">
-        <div class="stat"><div class="n" data-count="99.4" data-decimals="1" data-suffix="%">99.4%</div><div class="l">Accuracy</div></div>
-        <div class="stat"><div class="n" data-count="720">720</div><div class="l">Features</div></div>
-        <div class="stat"><div class="n" data-count="8">8</div><div class="l">Classifiers</div></div>
-        <div class="stat"><div class="n" data-count="500">500</div><div class="l">Signals</div></div>
-      </div>
-    </div>
-  </div>
+  <h2>Results</h2>
+  <p>Tested with 10-fold cross-validation on all 500 recordings in the Bonn dataset. It got 3 of them wrong.</p>
+  <table>
+    <thead><tr><th scope="col">Recordings</th><th scope="col">Called seizure</th><th scope="col">Called normal</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">100 with a seizure</th><td>98</td><td>2</td></tr>
+      <tr><th scope="row">400 without</th><td>1</td><td>399</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Measure</th><th scope="col">Mean, %</th><th scope="col">Spread over the 10 folds</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Accuracy</th><td>99.40</td><td>± 0.92</td></tr>
+      <tr><th scope="row">Recall, the share of seizures found</th><td>98.00</td><td>± 4.00</td></tr>
+      <tr><th scope="row">Specificity</th><td>99.75</td><td>± 0.75</td></tr>
+      <tr><th scope="row">Precision</th><td>99.09</td><td>± 2.73</td></tr>
+      <tr><th scope="row">F1</th><td>98.47</td><td>± 2.34</td></tr>
+      <tr><th scope="row">ROC AUC</th><td>99.92</td><td>± 0.23</td></tr>
+    </tbody>
+  </table>
 
-  <!-- PERFORMANCE -->
-  <section class="section alt">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Results</span>
-        <h2>Performance</h2>
-        <p>Ten-fold stratified cross-validation on the Bonn dataset. Only 3 of 500 signals were misclassified. Values are means across folds.</p>
-      </div>
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Clean.</b> A filter keeps 0.5 to 85 Hz, then the signal is normalised.</li>
+    <li><b>Measure.</b> The recording is cut into 16 segments with 120 measurements each: wavelet, time, frequency and nonlinear. Six summaries across the segments turn those into 720 features.</li>
+    <li><b>Choose.</b> Mutual information and an ANOVA F-test pick the useful ones, 276 in the final model. In testing this was done inside each fold, so the test recordings never influenced it.</li>
+    <li><b>Vote.</b> Eight types of classifier, each trained with five random seeds, give a score and the average decides. They are random forest, extra trees, gradient boosting, histogram gradient boosting, SVM, a neural network, AdaBoost and k-nearest neighbours.</li>
+  </ol>
 
-      <div class="metrics-grid stagger">
-        <div class="metric-card"><div class="m-label">Accuracy</div><div class="m-value" data-count="99.40" data-decimals="2" data-suffix="%">99.40%</div><div class="m-bar"><div class="m-fill" data-w="99.4"></div></div></div>
-        <div class="metric-card"><div class="m-label">Sensitivity</div><div class="m-value" data-count="98.00" data-decimals="2" data-suffix="%">98.00%</div><div class="m-bar"><div class="m-fill" data-w="98"></div></div></div>
-        <div class="metric-card"><div class="m-label">Specificity</div><div class="m-value" data-count="99.75" data-decimals="2" data-suffix="%">99.75%</div><div class="m-bar"><div class="m-fill" data-w="99.75"></div></div></div>
-        <div class="metric-card"><div class="m-label">Precision</div><div class="m-value" data-count="99.09" data-decimals="2" data-suffix="%">99.09%</div><div class="m-bar"><div class="m-fill" data-w="99.09"></div></div></div>
-        <div class="metric-card"><div class="m-label">F1-Score</div><div class="m-value" data-count="98.47" data-decimals="2" data-suffix="%">98.47%</div><div class="m-bar"><div class="m-fill" data-w="98.47"></div></div></div>
-        <div class="metric-card"><div class="m-label">ROC-AUC</div><div class="m-value" data-count="99.92" data-decimals="2" data-suffix="%">99.92%</div><div class="m-bar"><div class="m-fill" data-w="99.92"></div></div></div>
-        <div class="metric-card"><div class="m-label">Cohen's Kappa</div><div class="m-value" data-count="98.10" data-decimals="2" data-suffix="%">98.10%</div><div class="m-bar"><div class="m-fill" data-w="98.1"></div></div></div>
-      </div>
+  <h2>The data</h2>
+  <p>The Bonn University EEG dataset has 500 single-channel recordings at 173.61 Hz, 100 in each set.</p>
+  <table>
+    <thead><tr><th scope="col">Set</th><th scope="col">Recorded</th><th scope="col">Counts as</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>On the scalp, healthy, eyes open</td><td>Normal</td></tr>
+      <tr><th scope="row">B</th><td>On the scalp, healthy, eyes closed</td><td>Normal</td></tr>
+      <tr><th scope="row">C</th><td>Inside the skull, hippocampus, between seizures</td><td>Normal</td></tr>
+      <tr><th scope="row">D</th><td>Inside the skull, where seizures start, between seizures</td><td>Normal</td></tr>
+      <tr><th scope="row">E</th><td>Inside the skull, where seizures start, during a seizure</td><td>Seizure</td></tr>
+    </tbody>
+  </table>
 
-      <div class="gallery two reveal">
-        <figure>
-          <div class="fig-img"><img src="assets/roc_pr_curves.png" alt="ROC and precision-recall curves" /></div>
-          <figcaption><b>ROC &amp; precision-recall.</b> Near-perfect separation between classes.</figcaption>
-        </figure>
-        <figure>
-          <div class="fig-img"><img src="assets/confusion_matrix.png" alt="Confusion matrix" /></div>
-          <figcaption><b>Confusion matrix.</b> 3 misclassifications across all 500 signals.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
+  <p class="hint">Andrzejak RG, Lehnertz K, Mormann F, Rieke C, David P, Elger CE. Indications of nonlinear deterministic and finite-dimensional structures in time series of brain electrical activity. Physical Review E 64, 061907 (2001). <a href="https://doi.org/10.34810/data490">Data</a> shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 
-  <!-- METHOD -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Method</span>
-        <h2>From raw signal to explained prediction</h2>
-      </div>
-      <div class="pipeline stagger">
-        <div class="step">
-          <div class="step-n">1</div>
-          <h4>Preprocess</h4>
-          <p>Zero-phase Butterworth bandpass (0.5 to 85 Hz), then z-score normalization.</p>
-        </div>
-        <div class="step">
-          <div class="step-n">2</div>
-          <h4>Extract features</h4>
-          <p>16 segments by 120 features, aggregated into 720 across four domains.</p>
-        </div>
-        <div class="step">
-          <div class="step-n">3</div>
-          <h4>Select</h4>
-          <p>Union of Mutual Information and ANOVA F-test keeps the top 276 features.</p>
-        </div>
-        <div class="step">
-          <div class="step-n">4</div>
-          <h4>Classify &amp; explain</h4>
-          <p>Eight-model soft-voting ensemble over five seeds, with SHAP attributions.</p>
-        </div>
-      </div>
-
-      <div class="domains stagger">
-        <div class="domain"><b>Wavelet</b> <span class="c">75</span></div>
-        <div class="domain"><b>Time-domain</b> <span class="c">17</span></div>
-        <div class="domain"><b>Frequency</b> <span class="c">22</span></div>
-        <div class="domain"><b>Non-linear</b> <span class="c">6</span></div>
-      </div>
-
-      <div class="gallery one reveal" style="margin-top:2rem">
-        <figure>
-          <div class="fig-img tall"><img src="assets/shap_summary.png" alt="Global SHAP feature impact" /></div>
-          <figcaption><b>Global SHAP summary.</b> The signal features with the largest influence on predictions across the test set.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- ENSEMBLE -->
-  <section class="section alt">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Model</span>
-        <h2>The ensemble</h2>
-        <p>Eight classifiers combined by soft voting, averaged across five random seeds for stability.</p>
-      </div>
-      <div class="chips stagger">
-        <span>Random Forest</span>
-        <span>Extra Trees</span>
-        <span>Gradient Boosting</span>
-        <span>Hist Gradient Boosting</span>
-        <span>SVM (RBF)</span>
-        <span>MLP Neural Net</span>
-        <span>AdaBoost</span>
-        <span>KNN</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- DATASET -->
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Data</span>
-        <h2>Bonn University EEG dataset</h2>
-        <p>500 single-channel segments, 100 per class, at 173.61 Hz. Sets A to D are non-seizure; Set E is seizure.</p>
-      </div>
-      <div class="table-wrap reveal">
-        <table class="data-table">
-          <thead>
-            <tr><th>Set</th><th>Recording</th><th>State</th><th>Label</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>A</td><td>Scalp, healthy, eyes open</td><td><span class="tag normal">Normal</span></td><td>Non-seizure</td></tr>
-            <tr><td>B</td><td>Scalp, healthy, eyes closed</td><td><span class="tag normal">Normal</span></td><td>Non-seizure</td></tr>
-            <tr><td>C</td><td>Intracranial, hippocampus, inter-ictal</td><td><span class="tag pre">Inter-ictal</span></td><td>Non-seizure</td></tr>
-            <tr><td>D</td><td>Intracranial, epileptogenic zone, inter-ictal</td><td><span class="tag pre">Inter-ictal</span></td><td>Non-seizure</td></tr>
-            <tr><td>E</td><td>Intracranial, epileptogenic zone, ictal</td><td><span class="tag seizure">Seizure</span></td><td>Seizure</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
+  <h2>Limits</h2>
+  <ul>
+    <li>The dataset is small, old and clean. Some recordings were made on the scalp and others inside the skull, which can make the task easier than real life.</li>
+    <li>The recordings aren't marked by patient, so these results don't show how well it would do on someone new.</li>
+    <li>The samples on the first page were part of the training data. They show how the app works, not how accurate it is.</li>
+    <li>It hasn't been tested in a hospital and shouldn't be used to diagnose anyone.</li>
+  </ul>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <span class="muted">EpiDetect · EEG seizure detection with explainable ML.</span>
-  </div>
+<footer>
+  <p>EpiDetect is for research use only. It isn't a medical device.</p>
 </footer>
-
-<div class="lightbox" id="lightbox"><img src="" alt="Enlarged view" /></div>
-
-<script src="js/app.js?v=8"></script>
-
 </body>
 </html>

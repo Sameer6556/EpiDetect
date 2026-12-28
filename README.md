@@ -20,7 +20,7 @@ uses SHAP to show *which* parts of the brain wave drove each prediction.
 **→ [epidetect.onrender.com](https://epidetect.onrender.com/)**
 
 > ⏳ Hosted on Render's free tier, which sleeps after ~15 minutes of inactivity. The
-> **first request may take ~30–50 seconds** to wake the server — after that it's instant.
+> **first request can take about a minute** to wake the server. A prediction then takes a few seconds.
 
 The Flask app serves both the REST API and the dashboard as a single service, so it
 deploys in one click from the included [`render.yaml`](render.yaml) blueprint:
@@ -40,10 +40,10 @@ _(Or run it locally in ~2 minutes — see [How to Run](#-how-to-run).)_
   wavelet (DWT), time-domain, frequency-band, and non-linear/entropy domains, then
   selects the **276 most informative** via a union of Mutual Information and ANOVA
   F-test rankings.
-- **Explainable AI** — per-prediction SHAP waterfall plots (computed live) plus global
-  SHAP beeswarm, feature-importance, and permutation-importance views.
-- **Interactive dashboard** — upload EEG data or load samples, get a live diagnosis
-  with confidence, and explore the XAI insights. Clean, responsive, vanilla JS.
+- **Reasons for each answer.** SHAP shows which features moved the random forest's score
+  for that recording. Plots for the whole dataset are in [`backend/results`](backend/results).
+- **A plain web page.** Pick a sample or open a file, and see the trace, the answer and the
+  features that mattered most. HTML, CSS and JavaScript, no framework.
 - **Tested & CI-backed** — a `pytest` suite covers preprocessing, feature extraction,
   and the API, and runs on every push via GitHub Actions.
 
@@ -75,7 +75,7 @@ Evaluated with **10-fold stratified cross-validation** on the Bonn dataset
   </tr>
 </table>
 
-### Explainability (what the dashboard renders)
+### What the model relies on
 
 <table>
   <tr>
@@ -108,7 +108,7 @@ Raw EEG (4097 samples, 173.61 Hz)
  Ensemble (×5 seeds)  RF · ExtraTrees · GB · HistGB · SVM · MLP · AdaBoost · KNN
         │             soft-voting, multi-seed probability averaging
         ▼
- Prediction + SHAP    Seizure / Normal + confidence + live waterfall explanation
+ Prediction + SHAP    Seizure / Normal + confidence + the features that mattered most
 ```
 
 ---
@@ -134,7 +134,7 @@ EpiDetect/
 │   ├── index.html            # Analyze · Explainability · Performance
 │   ├── about.html            # Project / method / dataset details
 │   ├── css/style.css         # Minimal white theme
-│   └── js/app.js             # API calls & Chart.js logic
+│   └── js/app.js             # loads, draws and analyses a recording
 │
 ├── render.yaml · Procfile    # One-click deployment configs
 └── .github/workflows/ci.yml  # Continuous integration

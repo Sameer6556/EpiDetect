@@ -1,228 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>document.documentElement.classList.add("js");</script>
-  <title>EpiDetect · EEG Seizure Detection</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%233a5cdb'/><path d='M3 12h4l2.5-6 4 13 2.5-7h5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EpiDetect: seizure detection from EEG</title>
+  <meta name="description" content="See if an EEG recording shows a seizure, and which features of the signal mattered most.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EpiDetect: seizure detection from EEG">
+  <meta property="og:description" content="See if an EEG recording shows a seizure, and which features of the signal mattered most.">
+  <meta property="og:url" content="https://epidetect.onrender.com/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1 13h5l3-9 5 17 3-8h6' fill='none' stroke='%231b1b1b' stroke-width='2.4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
-
-<div class="scroll-progress" id="scrollProgress"></div>
-
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html">
-      <span class="brand-mark">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4 15 2.5-8h4"/></svg>
-      </span>
-      EpiDetect
-    </a>
-    <nav class="nav">
-      <a href="#analyze" class="active">Analyze</a>
-      <a href="about.html" class="btn-nav">About &amp; results</a>
-    </nav>
-  </div>
+<header>
+  <a class="name" href="index.html">EpiDetect</a>
+  <nav>
+    <a href="about.html">Results and method</a>
+    <a href="https://github.com/Sameer6556/EpiDetect">Code</a>
+  </nav>
 </header>
 
 <main>
+  <h1>Seizure detection from EEG</h1>
+  <p class="intro">Choose a recording to see if it shows a seizure, and which features of the signal mattered most.</p>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy reveal">
-        <span class="eyebrow">Explainable EEG analysis</span>
-        <h1>Detect epileptic seizures from brain signals.</h1>
-        <p class="hero-lead">An eight-model ensemble classifies EEG segments in seconds and highlights the exact signal features behind every prediction.</p>
-        <div class="hero-actions">
-          <a class="btn btn-lg btn-primary scroll-link" href="#analyze">Try the detector</a>
-          <a class="btn btn-lg" href="about.html">See how it works</a>
-        </div>
-        <div class="hero-metrics">
-          <div><b data-count="99.4" data-decimals="1" data-suffix="%">99.4%</b><span>accuracy</span></div>
-          <div><b data-count="8">8</b><span>classifiers</span></div>
-          <div><b data-count="720">720</b><span>features</span></div>
-        </div>
-      </div>
-      <div class="hero-visual reveal">
-        <div class="eeg-monitor">
-          <div class="top">
-            <span>EEG · Bonn Set E</span>
-            <span class="live"><i></i> 173.61 Hz</span>
-          </div>
-          <canvas id="heroEEG"></canvas>
-        </div>
-      </div>
-    </div>
+  <div class="pick" role="group" aria-label="Recording">
+    <button type="button" id="seizure" aria-pressed="false">Seizure sample</button>
+    <button type="button" id="normal" aria-pressed="false">Normal sample</button>
+    <button type="button" id="open">Open a file</button>
+    <input type="file" id="file" accept=".txt,.csv" hidden>
+  </div>
+  <p class="hint">Files can be .txt or .csv, with one EEG channel at 173.61 Hz and at least 23.6 seconds. They aren't stored.</p>
+
+  <figure>
+    <canvas id="trace" role="img" aria-label="EEG trace"></canvas>
+    <figcaption id="caption">Loading a recording</figcaption>
+  </figure>
+
+  <div class="run">
+    <button type="button" id="run" class="main" disabled>Analyse</button>
+    <p id="status" role="status"></p><span id="clock" aria-hidden="true"></span>
+  </div>
+
+  <section id="result" hidden>
+    <p class="answer" id="answer"></p>
+    <p id="detail"></p>
+
+    <h2>What mattered most</h2>
+    <div class="sides" aria-hidden="true"><span>towards normal</span><span>towards seizure</span></div>
+    <ol id="reasons"></ol>
+    <p class="note">How far each feature moved the random forest's score, in percentage points, worked out with SHAP. The forest is one of the eight model types that vote on the answer.</p>
   </section>
-
-  <!-- ANALYZE -->
-  <section id="analyze" class="section">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Detection</span>
-        <h2>EEG signal analysis</h2>
-        <p>Load a Bonn-format EEG segment and classify it as seizure or non-seizure, with the model's confidence and the raw waveform.</p>
-      </div>
-
-      <div class="analyze-grid stagger">
-        <!-- input -->
-        <div class="card">
-          <div class="field-label">Dataset</div>
-          <div class="dataset-chip"><span class="tick"></span> Bonn University · 173.61 Hz</div>
-
-          <div class="upload-zone" id="uploadZone">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <strong>Upload CSV or TXT</strong>
-            <span>or drag a file here</span>
-            <input type="file" id="fileInput" accept=".csv,.txt" hidden />
-          </div>
-
-          <div class="samples">
-            <div class="field-label">Or try a sample</div>
-            <div class="row">
-              <button class="btn btn-sample normal" id="btnDemoNormal">Normal</button>
-              <button class="btn btn-sample seizure" id="btnDemoSeizure">Seizure</button>
-            </div>
-          </div>
-
-          <button class="btn btn-primary" id="btnAnalyze" disabled style="margin-top:1.5rem">Run analysis</button>
-        </div>
-
-        <!-- result -->
-        <div class="card">
-          <div class="result-head">
-            <div>
-              <span class="panel-label">Result</span>
-              <h3>Prediction</h3>
-            </div>
-            <span class="chart-tag" id="chartTag"></span>
-          </div>
-
-          <div id="resultDisplay">
-            <div class="result-empty">Load a signal to see the prediction.</div>
-          </div>
-
-          <div class="result-body" id="confidenceSection" style="display:none">
-            <div class="conf-ring"><canvas id="confidenceRing" width="132" height="132"></canvas></div>
-            <div class="conf-text">
-              <h4>Model confidence</h4>
-              <p>The soft-voting ensemble's certainty for this classification, averaged over five seeds.</p>
-            </div>
-          </div>
-
-          <div class="chart-box" id="chartWrapper" style="display:none">
-            <canvas id="eegChart"></canvas>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- EXPLAINABILITY (revealed after the first analysis) -->
-  <section id="explain" class="section alt" style="display:none">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Explainability</span>
-        <h2>Why the model decided</h2>
-        <p>Every prediction comes with a per-signal breakdown, alongside the global patterns the model learned during evaluation.</p>
-      </div>
-
-      <div class="xai-list stagger">
-        <div class="xai-item">
-          <div class="xai-top">
-            <div>
-              <h3>This prediction</h3>
-              <p class="xai-desc">SHAP waterfall for the signal you just processed. It shows which features pushed it toward seizure or normal.</p>
-            </div>
-            <span class="xai-meta">this signal</span>
-          </div>
-          <div class="xai-figure">
-            <img id="waterfallImg" src="" alt="SHAP waterfall for the current signal" style="display:none" />
-            <div class="ph" id="waterfallPlaceholder">Run an analysis to generate this.</div>
-          </div>
-        </div>
-
-        <div class="xai-item">
-          <div class="xai-top">
-            <div>
-              <h3>Global feature impact</h3>
-              <p class="xai-desc">How feature values shift predictions across the evaluation set.</p>
-            </div>
-            <span class="xai-meta">test set · SHAP</span>
-          </div>
-          <div class="xai-figure">
-            <img id="shapImg" src="" alt="SHAP summary" style="display:none" />
-            <div class="ph" id="shapPlaceholder">Run an analysis to load this.</div>
-          </div>
-        </div>
-
-        <div class="xai-item">
-          <div class="xai-top">
-            <div>
-              <h3>Feature importance</h3>
-              <p class="xai-desc">The EEG features the tree-based models rely on most.</p>
-            </div>
-            <span class="xai-meta">tree models</span>
-          </div>
-          <div class="xai-figure">
-            <img id="gradcamImg" src="" alt="Feature importance" style="display:none" />
-            <div class="ph" id="gradcamPlaceholder">Run an analysis to load this.</div>
-          </div>
-        </div>
-
-        <div class="xai-item">
-          <div class="xai-top">
-            <div>
-              <h3>Permutation importance</h3>
-              <p class="xai-desc">Accuracy lost when each feature is shuffled, measured across the whole ensemble.</p>
-            </div>
-            <span class="xai-meta">full ensemble</span>
-          </div>
-          <div class="xai-figure">
-            <img id="permImg" src="" alt="Permutation importance" style="display:none" />
-            <div class="ph" id="permPlaceholder">Run an analysis to load this.</div>
-          </div>
-        </div>
-
-        <div class="xai-item">
-          <div class="xai-top">
-            <div>
-              <h3>Mean feature impact</h3>
-              <p class="xai-desc">Average magnitude of each feature's contribution, regardless of direction.</p>
-            </div>
-            <span class="xai-meta">mean |SHAP|</span>
-          </div>
-          <div class="xai-figure">
-            <img id="shapBarImg" src="" alt="Mean SHAP impact" style="display:none" />
-            <div class="ph" id="shapBarPlaceholder">Run an analysis to load this.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <span class="muted">EpiDetect · EEG seizure detection with explainable ML.</span>
-  </div>
+<footer>
+  <p>EpiDetect is for research use only. It isn't a medical device.</p>
 </footer>
-
-<div class="overlay" id="loadingOverlay">
-  <div class="spinner"></div>
-  <div class="msg" id="loadingText">Processing…</div>
-</div>
-
-<div class="lightbox" id="lightbox"><img src="" alt="Enlarged view" /></div>
-
-<script src="js/app.js?v=8"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
