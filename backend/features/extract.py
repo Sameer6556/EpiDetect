@@ -266,15 +266,14 @@ def _dfa(x):
         if n_windows < 1:
             continue
 
-        F_n = 0.0
-        for w in range(n_windows):
-            segment = y[w * n_win:(w + 1) * n_win]
-            x_axis = np.arange(n_win)
-            coeffs = np.polyfit(x_axis, segment, 1)
-            trend = np.polyval(coeffs, x_axis)
-            F_n += np.sum((segment - trend) ** 2)
+        # Fit a straight line to every window at once and keep what's left over
+        windows = y[:n_windows * n_win].reshape(n_windows, n_win)
+        windows = windows - windows.mean(axis=1, keepdims=True)
+        x_axis = np.arange(n_win) - (n_win - 1) / 2
+        slopes = windows @ x_axis / (x_axis @ x_axis)
+        left_over = windows - slopes[:, None] * x_axis
 
-        F_n = np.sqrt(F_n / (n_windows * n_win))
+        F_n = np.sqrt(np.sum(left_over ** 2) / (n_windows * n_win))
         if F_n > 0:
             fluctuations.append((n_win, F_n))
 

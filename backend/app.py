@@ -5,13 +5,14 @@ This handles the backend routes for predictions, metrics, and XAI plots.
 
 import os
 import json
+import threading
 import numpy as np
 import joblib
 
 from flask import Flask, request, jsonify, send_file, make_response
 from flask_cors import CORS
 
-from config.settings import RESULTS_DIR, MODEL_DIR, SIGNAL_LENGTH, THRESHOLD
+from config.settings import RESULTS_DIR, MODEL_DIR, SAMPLING_RATE, SIGNAL_LENGTH, THRESHOLD
 from preprocessing.preprocess import preprocess_signals
 from features.extract import extract_features_single, get_feature_names
 
@@ -22,6 +23,7 @@ log.setLevel(logging.ERROR)
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 app = Flask(__name__, static_folder=frontend_dir, static_url_path="")
 CORS(app, resources={r"/*": {"origins": "*"}})
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB, a recording is about 20 KB
 
 SCALER_PATH = os.path.join(MODEL_DIR, "scaler.pkl")
 ENSEMBLE_PATH = os.path.join(MODEL_DIR, "ensemble.pkl")
@@ -31,38 +33,52 @@ SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "
 _models = None      # list of ensembles (multi-seed) or single ensemble
 _scaler = None
 _selected_features = None
+_explainer = None
+_loading = threading.Lock()
 
 
 def _load_model():
-    """Load the saved ensemble model(s) and scaler."""
+    """Load the saved ensembles, the scaler and the list of chosen features, once."""
     global _models, _scaler, _selected_features
 
-    if _models is not None:
-        return True
+    with _loading:  # so two first visitors don't both load it
+        if _models is not None:
+            return True
+        if not all(os.path.exists(p) for p in (ENSEMBLE_PATH, SCALER_PATH, SELECTED_FEATURES_PATH)):
+            return False
 
-    if os.path.exists(ENSEMBLE_PATH) and os.path.exists(SCALER_PATH):
         import sys
         try:
             import sklearn._loss.loss as _loss
             sys.modules['_loss'] = _loss
         except ImportError:
             pass
-        
+
+        _scaler = joblib.load(SCALER_PATH)
+        _selected_features = np.load(SELECTED_FEATURES_PATH)
         loaded = joblib.load(ENSEMBLE_PATH)
 
         # Could be a list of ensembles (multi-seed) or a single ensemble
-        if isinstance(loaded, list):
-            _models = loaded
-        else:
-            _models = [loaded]
+        _models = loaded if isinstance(loaded, list) else [loaded]
 
-        _scaler = joblib.load(SCALER_PATH)
-        if os.path.exists(SELECTED_FEATURES_PATH):
-            _selected_features = np.load(SELECTED_FEATURES_PATH)
+        # Starting threads takes longer than the work itself for one signal
+        for ensemble in _models:
+            ensemble.n_jobs = 1
+            for model in ensemble.estimators_:
+                if hasattr(model, "n_jobs"):
+                    model.n_jobs = 1
         print("Model loaded.")
         return True
 
-    return False
+
+def _answer(raw):
+    """Check the signal, then ask the model. Returns the reply and its status code."""
+    raw = np.asarray(raw, dtype=np.float32).flatten()[:SIGNAL_LENGTH]
+    if len(raw) < SIGNAL_LENGTH - 1 or not np.all(np.isfinite(raw)):
+        return {"error": f"Send {SIGNAL_LENGTH} numbers from one EEG channel at {SAMPLING_RATE} Hz."}, 400
+    if not _load_model():
+        return {"error": "The model isn't available right now."}, 503
+    return _predict_signal(raw), 200
 
 
 def _predict_signal(raw_signal):
@@ -72,21 +88,11 @@ def _predict_signal(raw_signal):
 
     features = extract_features_single(clean)
 
-    if _scaler is not None:
-        features = _scaler.transform(features.reshape(1, -1)).flatten()
-
-    if _selected_features is not None:
-        features = features[_selected_features]
+    features = _scaler.transform(features.reshape(1, -1)).flatten()
+    features = features[_selected_features]
 
     # Multi-seed averaging
-    if _models is not None:
-        all_probs = []
-        for ens in _models:
-            p = ens.predict_proba(features.reshape(1, -1))[0, 1]
-            all_probs.append(p)
-        prob = float(np.mean(all_probs))
-    else:
-        prob = 0.92 if np.std(raw_signal) > 0.8 else 0.08
+    prob = float(np.mean([ens.predict_proba(features.reshape(1, -1))[0, 1] for ens in _models]))
 
     label = "Seizure" if prob >= THRESHOLD else "Normal"
     confidence = prob if prob >= THRESHOLD else 1.0 - prob
@@ -97,61 +103,31 @@ def _predict_signal(raw_signal):
         "confidence": round(confidence * 100, 1),
     }
 
-    # Per-input SHAP waterfall
-    result["shap_waterfall_img"] = _generate_shap_waterfall(features)
+    # Why: the features that mattered most for this signal
+    result["reasons"] = _explain(features)
 
     return result
 
 
-def _generate_shap_waterfall(features_1d):
-    """Creates a SHAP waterfall plot so we can see why the model made its decision."""
-    try:
-        import shap
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        import io
-        import base64
+def _explain(features_1d, top=8):
+    """The features that moved the random forest's score the most, using SHAP.
 
-        if _models is None:
-            return None
+    SHAP needs one tree model, so this covers the forest and not the whole vote.
+    """
+    global _explainer
+    import shap
+    if _explainer is None:
+        _explainer = shap.TreeExplainer(_models[0].named_estimators_["rf"])
 
-        # Use the first ensemble's RF for TreeExplainer
-        ensemble = _models[0]
-        rf_model = None
-        for name, estimator in ensemble.named_estimators_.items():
-            if name == "rf":
-                rf_model = estimator
-                break
+    effects = _explainer(features_1d.reshape(1, -1)).values[0]
+    if effects.ndim == 2:
+        effects = effects[:, 1]  # the seizure class
 
-        if rf_model is None:
-            return None
+    names = get_feature_names()
+    names = [names[i] for i in _selected_features]
 
-        explainer = shap.TreeExplainer(rf_model)
-        shap_values = explainer(features_1d.reshape(1, -1))
-
-        if len(shap_values.shape) == 3:
-            shap_values = shap_values[:, :, 1]
-
-        all_names = get_feature_names()
-        if _selected_features is not None:
-            shap_values.feature_names = [all_names[i] for i in _selected_features]
-        else:
-            shap_values.feature_names = all_names[:features_1d.shape[0]]
-
-        fig = plt.figure(figsize=(10, 5))
-        shap.plots.waterfall(shap_values[0], max_display=12, show=False)
-        plt.title("Per-Input Explanation", fontsize=11, fontweight="bold")
-        plt.tight_layout()
-
-        buf = io.BytesIO()
-        plt.savefig(buf, format="png", dpi=100, bbox_inches="tight")
-        plt.close(fig)
-        buf.seek(0)
-        return base64.b64encode(buf.read()).decode("utf-8")
-
-    except Exception:
-        return None
+    biggest = np.argsort(-np.abs(effects))[:top]
+    return [{"feature": names[i], "effect": round(float(effects[i]), 4)} for i in biggest]
 
 
 # ── Main API Routes ──────────────────────────────────────
@@ -160,6 +136,11 @@ def _generate_shap_waterfall(features_1d):
 def index():
     """Serve the frontend dashboard."""
     return app.send_static_file("index.html")
+
+
+@app.errorhandler(404)
+def not_found(_):
+    return app.send_static_file("404.html"), 404
 
 
 @app.route("/health", methods=["GET"])
@@ -172,15 +153,17 @@ def health():
 def demo():
     """Return one of the real Bonn recordings in data/samples."""
     is_seizure = request.args.get("seizure", "true").lower() == "true"
-    seed = int(request.args.get("seed", 42))
+    seed = request.args.get("seed", 42, type=int)
 
     folder = os.path.join(SAMPLES_DIR, "seizure" if is_seizure else "normal")
     files = sorted(os.listdir(folder))
-    raw = np.loadtxt(os.path.join(folder, files[seed % len(files)]))[:SIGNAL_LENGTH]
+    name = files[seed % len(files)]
+    raw = np.loadtxt(os.path.join(folder, name))[:SIGNAL_LENGTH]
 
     return jsonify({
         "demo_mode": True,
         "requested": "seizure" if is_seizure else "normal",
+        "recording": name.replace(".txt", ""),
         "eeg_values": raw.tolist(),
     })
 
@@ -198,20 +181,18 @@ def metrics():
 @app.route("/predict", methods=["POST"])
 def predict():
     """Predict from JSON body: { "eeg": [v0, v1, ..., v4096] }"""
-    if not (request.content_type and "application/json" in request.content_type):
+    if not request.is_json:
         return jsonify({"error": "Send JSON with Content-Type: application/json"}), 400
 
-    data = request.get_json(force=True)
-    if "eeg" not in data:
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or "eeg" not in data:
         return jsonify({"error": "Provide an 'eeg' key with the signal array"}), 400
 
     try:
-        _load_model()
-        raw = np.array(data["eeg"], dtype=np.float32).flatten()
-        result = _predict_signal(raw)
-        return jsonify(result)
-    except Exception as e:
-        return jsonify({"error": f"Prediction failed: {str(e)}"}), 500
+        reply, status = _answer(data["eeg"])
+    except (TypeError, ValueError):
+        reply, status = {"error": "The signal has to be a list of numbers."}, 400
+    return jsonify(reply), status
 
 
 @app.route("/upload", methods=["POST"])
@@ -237,15 +218,13 @@ def upload():
         else:
             df = pd.read_csv(file, header=None, sep=r'\s+')
             raw = df.values.flatten().astype(np.float32)
-    except Exception as e:
-        return jsonify({"error": f"File parse error: {e}"}), 400
+    except Exception:
+        return jsonify({"error": "That file couldn't be read as numbers."}), 400
 
-    try:
-        result = _predict_signal(raw)
-        result["filename"] = fname
-        return jsonify(result)
-    except Exception as e:
-        return jsonify({"error": f"Prediction error: {str(e)}"}), 500
+    reply, status = _answer(raw)
+    if status == 200:
+        reply["filename"] = fname
+    return jsonify(reply), status
 
 
 # ── XAI Endpoints ────────────────────────────────────────
