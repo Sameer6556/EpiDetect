@@ -11,7 +11,7 @@ import joblib
 from flask import Flask, request, jsonify, send_file, make_response
 from flask_cors import CORS
 
-from config.settings import RESULTS_DIR, MODEL_DIR, SAMPLING_RATE, SIGNAL_LENGTH, THRESHOLD
+from config.settings import RESULTS_DIR, MODEL_DIR, SIGNAL_LENGTH, THRESHOLD
 from preprocessing.preprocess import preprocess_signals
 from features.extract import extract_features_single, get_feature_names
 
@@ -26,6 +26,7 @@ CORS(app, resources={r"/*": {"origins": "*"}})
 SCALER_PATH = os.path.join(MODEL_DIR, "scaler.pkl")
 ENSEMBLE_PATH = os.path.join(MODEL_DIR, "ensemble.pkl")
 SELECTED_FEATURES_PATH = os.path.join(MODEL_DIR, "selected_features.npy")
+SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "samples")
 
 _models = None      # list of ensembles (multi-seed) or single ensemble
 _scaler = None
@@ -169,43 +170,13 @@ def health():
 
 @app.route("/demo", methods=["GET"])
 def demo():
-    """Return a real EEG signal from the Bonn dataset, or synthetic if data not available."""
+    """Return one of the real Bonn recordings in data/samples."""
     is_seizure = request.args.get("seizure", "true").lower() == "true"
     seed = int(request.args.get("seed", 42))
-    rng = np.random.RandomState(seed)
 
-    raw = None
-
-    # Try to load a real signal from the Bonn dataset
-    try:
-        from config.settings import DATA_DIR
-        import random
-
-        target_sets = ["S"] if is_seizure else ["Z", "O", "N", "F"]
-        chosen_set = random.choice(target_sets)
-
-        from data.loader import _find_set_folder
-        folder = _find_set_folder(DATA_DIR, chosen_set)
-
-        if folder:
-            all_files = [f for f in os.listdir(folder)
-                         if f.lower().endswith(".txt") and f.upper().startswith(chosen_set)]
-            if all_files:
-                filename = random.choice(all_files)
-                filepath = os.path.join(folder, filename)
-                raw = np.loadtxt(filepath)
-                if len(raw) > SIGNAL_LENGTH:
-                    raw = raw[:SIGNAL_LENGTH]
-    except Exception:
-        raw = None  # fall through to synthetic signal below
-
-    # Fallback: generate a synthetic signal that looks like seizure or normal EEG
-    if raw is None or len(raw) == 0:
-        t = np.linspace(0, SIGNAL_LENGTH / SAMPLING_RATE, SIGNAL_LENGTH)
-        if is_seizure:
-            raw = rng.randn(SIGNAL_LENGTH) * 2.0 + 5.0 * np.sin(2 * np.pi * 8 * t)
-        else:
-            raw = rng.randn(SIGNAL_LENGTH) * 0.3 + 1.0 * np.sin(2 * np.pi * 10 * t)
+    folder = os.path.join(SAMPLES_DIR, "seizure" if is_seizure else "normal")
+    files = sorted(os.listdir(folder))
+    raw = np.loadtxt(os.path.join(folder, files[seed % len(files)]))[:SIGNAL_LENGTH]
 
     return jsonify({
         "demo_mode": True,

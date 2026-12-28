@@ -201,6 +201,9 @@ Trained on the **Bonn University EEG Dataset** — 500 single-channel EEG segmen
 (100 each in classes Z, O, N, F, S) sampled at 173.61 Hz. Sets Z/O/N/F are treated as
 non-seizure and S as seizure, giving a binary detection task.
 
+The sample buttons in the app use ten of these recordings, kept in
+[`backend/data/samples`](backend/data/samples) with credit to the authors.
+
 ## License
 
 Released under the [MIT License](LICENSE). Built for academic purposes — feel free to

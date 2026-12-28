@@ -21,7 +21,8 @@ env/
 backend/results/*_cache.npy
 
 # Data
-backend/data/
+backend/data/bonn/
+backend/data/*.zip
 
 # Documentation
 

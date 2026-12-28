@@ -69,3 +69,12 @@ def test_predict_returns_valid_prediction(client):
     assert body["prediction"] in ("Seizure", "Normal")
     assert 0.0 <= body["probability"] <= 1.0
     assert 0.0 <= body["confidence"] <= 100.0
+
+
+@pytest.mark.skipif(not MODEL_AVAILABLE, reason="serialized model not present")
+def test_sample_buttons_give_the_right_answer(client):
+    for seizure, expected in (("true", "Seizure"), ("false", "Normal")):
+        for seed in range(5):
+            sample = client.get(f"/demo?seizure={seizure}&seed={seed}").get_json()
+            resp = client.post("/predict", json={"eeg": sample["eeg_values"]})
+            assert resp.get_json()["prediction"] == expected
