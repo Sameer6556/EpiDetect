@@ -4,29 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found: EpiDetect</title>
+  <meta name="theme-color" content="#4b2a7b">
+  <base href="https://sameer6556.github.io/EpiDetect/">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1 13h5l3-9 5 17 3-8h6' fill='none' stroke='%231b1b1b' stroke-width='2.4'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="https://sameer6556.github.io/EpiDetect/css/style.css?v=12">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<header>
-  <a class="name" href="https://sameer6556.github.io/EpiDetect/">EpiDetect</a>
-  <nav>
-    <a href="https://github.com/Sameer6556/EpiDetect">Code</a>
-  </nav>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#4b2a7b"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="./#how">How it works</a>
+      <a href="./#eeg">Seizures on an EEG</a>
+      <a href="./#questions">Questions</a>
+      <a class="button" href="check.html">Check a recording</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <h1>Page not found</h1>
-  <p class="intro">That page doesn't exist. <a href="https://sameer6556.github.io/EpiDetect/">Go to the detector</a>.</p>
+<main id="main" class="wrap words">
+  <h1>This page doesn't exist</h1>
+  <p>The link may be old or have a typo in it.</p>
+  <p><a class="button" href="./">Go to the front page</a></p>
 </main>
 
-<footer>
-  <p>EpiDetect is for research use only. It isn't a medical device.</p>
+<footer class="foot">
+  <div class="wrap">
+    <div class="columns">
+      <div>
+        <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#fff"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#4b2a7b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
+        <p class="about">Checks short EEG recordings for seizures and shows its reasons. For research and learning only.</p>
+      </div>
+      <nav aria-label="Pages">
+        <h2>EpiDetect</h2>
+        <ul><li><a href="check.html">Check a recording</a></li><li><a href="./#how">How it works</a></li><li><a href="./#eeg">Seizures on an EEG</a></li><li><a href="./#questions">Questions</a></li></ul>
+      </nav>
+      <nav aria-label="Legal">
+        <h2>Good to know</h2>
+        <ul><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#terms">Terms of use</a></li><li><a href="legal.html#credits">Credits</a></li><li><a href="https://github.com/Sameer6556/EpiDetect">Source code</a></li></ul>
+      </nav>
+    </div>
+    <p class="last">© 2026 EpiDetect</p>
+  </div>
 </footer>
+<script src="js/site.js?v=20"></script>
 </body>
 </html>

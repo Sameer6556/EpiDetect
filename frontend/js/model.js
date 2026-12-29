@@ -5,10 +5,19 @@ import { clean, measure } from "./features.js"
 
 // ---- opening the file
 
-export async function load(url) {
+export async function load(url, progress = () => {}) {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`The model file gave ${res.status}`)
-  const unzipped = res.body.pipeThrough(new DecompressionStream("gzip"))
+  const size = Number(res.headers.get("content-length")) || 3.6e6
+  let got = 0
+  const counted = new TransformStream({
+    transform(chunk, out) {
+      got += chunk.length
+      progress(Math.min(got / size, 1))
+      out.enqueue(chunk)
+    },
+  })
+  const unzipped = res.body.pipeThrough(counted).pipeThrough(new DecompressionStream("gzip"))
   return unpack(await new Response(unzipped).arrayBuffer())
 }
 
@@ -35,6 +44,7 @@ export function analyse(signal, model) {
     probability,
     confidence: Math.round((seizure ? probability : 1 - probability) * 1000) / 10,
     reasons: order.slice(0, 8).map((i) => ({ feature: model.names[i], effect: effects[i] })),
+    effects: model.names.map((feature, i) => ({ feature, effect: effects[i] })),
   }
 }
 

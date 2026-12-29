@@ -43,7 +43,7 @@ _(Or run it locally in ~2 minutes — see [How to Run](#-how-to-run).)_
   F-test rankings.
 - **Reasons for each answer.** SHAP shows which features moved the random forest's score
   for that recording. Plots for the whole dataset are in [`backend/results`](backend/results).
-- **A plain web page that needs no server.** Pick a sample or open a file, and see the trace,
+- **A website that needs no server.** Pick a sample or open a file, and see the trace,
   the answer and the features that mattered most. HTML, CSS and JavaScript, no framework.
 - **Tested & CI-backed** — a `pytest` suite covers preprocessing, feature extraction, the API
   and the browser version of the model, and runs on every push via GitHub Actions.
@@ -133,7 +133,8 @@ EpiDetect/
 │   └── main.py               # Train the model from scratch
 │
 ├── frontend/                 # The website, in plain HTML/CSS/JS
-│   ├── index.html            # Pick a recording and analyse it
+│   ├── index.html            # Front page
+│   ├── check.html            # Pick a recording and see the answer
 │   ├── model.bin             # The trained model, 3.6 MB
 │   ├── samples/              # Ten recordings from the dataset
 │   └── js/

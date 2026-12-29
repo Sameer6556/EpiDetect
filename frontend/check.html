@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a recording: EpiDetect</title>
+  <meta name="description" content="Open an EEG recording or pick a sample, and see if it shows a seizure.">
+  <meta name="theme-color" content="#4b2a7b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Check an EEG recording">
+  <meta property="og:description" content="Open an EEG recording or pick a sample, and see if it shows a seizure.">
+  <meta property="og:url" content="https://sameer6556.github.io/EpiDetect/check.html">
+  <meta property="og:image" content="https://sameer6556.github.io/EpiDetect/img/share.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#4b2a7b"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="./#how">How it works</a>
+      <a href="./#eeg">Seizures on an EEG</a>
+      <a href="./#questions">Questions</a>
+      <a class="button" href="check.html" aria-current="page">Check a recording</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="tool">
+  <div class="wrap">
+    <h1>Check a recording</h1>
+    <p class="lead">Your file is read on this device and never uploaded.</p>
+
+    <div class="bench">
+      <div>
+        <button type="button" class="drop" id="open">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 26V7m-8 8l8-8 8 8M6 25v6a3 3 0 003 3h22a3 3 0 003-3v-6" fill="none" stroke="#4b2a7b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>Choose a file</b>
+          <span>or drop it here</span>
+          <span>.txt or .csv, one EEG channel at 173.61 Hz, at least 23.6 seconds</span>
+        </button>
+        <input type="file" id="file" accept=".txt,.csv" hidden>
+        <section class="box samples" aria-label="Samples">
+          <h2>Or try a sample</h2>
+          <div>
+            <div id="seizure"><h3>During a seizure</h3></div>
+            <div id="normal"><h3>No seizure</h3></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="box reading" aria-label="Recording and answer">
+        <header>
+          <h2 id="name">Loading a sample</h2>
+          <p class="from" id="from"></p>
+        </header>
+        <canvas id="trace" role="img" aria-label="EEG trace"></canvas>
+        <p class="problem" id="problem" role="alert" hidden></p>
+        <div class="status" id="status" role="status" hidden><div class="meter"><i id="loaded"></i></div><span id="doing"></span></div>
+
+        <div class="answer" id="answer" hidden>
+          <div>
+            <p class="verdict" id="verdict" aria-live="polite"></p>
+            <div class="sure"><div class="meter"><i id="level"></i></div><span id="sure"></span></div>
+            <p class="agrees" id="agrees"></p>
+          </div>
+          <div>
+            <h3>What mattered most</h3>
+            <p class="sides" aria-hidden="true"><span>speaks against a seizure</span><span>speaks for a seizure</span></p>
+            <ol class="reasons" id="reasons"></ol>
+            <details class="more">
+              <summary>How to read this</summary>
+              <ul>
+                <li>A long bar mattered more than a short one.</li>
+                <li>Slowest waves repeat up to 5 times a second, slow ones 5 to 11, medium 11 to 22, fast 22 to 43 and fastest 43 to 87.</li>
+                <li>Eight kinds of model vote on the answer. The reasons come from one of them, the random forest.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="columns">
+      <div>
+        <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#fff"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#4b2a7b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
+        <p class="about">Checks short EEG recordings for seizures and shows its reasons. For research and learning only.</p>
+      </div>
+      <nav aria-label="Pages">
+        <h2>EpiDetect</h2>
+        <ul><li><a href="check.html">Check a recording</a></li><li><a href="./#how">How it works</a></li><li><a href="./#eeg">Seizures on an EEG</a></li><li><a href="./#questions">Questions</a></li></ul>
+      </nav>
+      <nav aria-label="Legal">
+        <h2>Good to know</h2>
+        <ul><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#terms">Terms of use</a></li><li><a href="legal.html#credits">Credits</a></li><li><a href="https://github.com/Sameer6556/EpiDetect">Source code</a></li></ul>
+      </nav>
+    </div>
+    <p class="last">© 2026 EpiDetect</p>
+  </div>
+</footer>
+<script src="js/site.js?v=20"></script>
+<script type="module" src="js/app.js?v=20"></script>
+</body>
+</html>

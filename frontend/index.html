@@ -3,63 +3,169 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EpiDetect: seizure detection from EEG</title>
-  <meta name="description" content="See if an EEG recording shows a seizure, and which features of the signal mattered most.">
-  <meta name="theme-color" content="#ffffff">
+  <title>EpiDetect: check an EEG recording for a seizure</title>
+  <meta name="description" content="Open an EEG recording and see if it shows a seizure, how sure the answer is, and what in the signal made the difference. Free, and nothing leaves your device.">
+  <meta name="theme-color" content="#4b2a7b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="EpiDetect: seizure detection from EEG">
-  <meta property="og:description" content="See if an EEG recording shows a seizure, and which features of the signal mattered most.">
+  <meta property="og:title" content="Does this EEG show a seizure?">
+  <meta property="og:description" content="Open a recording and see the answer, how sure it is, and what in the signal made the difference.">
   <meta property="og:url" content="https://sameer6556.github.io/EpiDetect/">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1 13h5l3-9 5 17 3-8h6' fill='none' stroke='%231b1b1b' stroke-width='2.4'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <meta property="og:image" content="https://sameer6556.github.io/EpiDetect/img/share.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<header>
-  <a class="name" href="index.html">EpiDetect</a>
-  <nav>
-    <a href="https://github.com/Sameer6556/EpiDetect">Code</a>
-  </nav>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#4b2a7b"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#eeg">Seizures on an EEG</a>
+      <a href="#questions">Questions</a>
+      <a class="button" href="check.html">Check a recording</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <h1>Seizure detection from EEG</h1>
-  <p class="intro">Choose a recording to see if it shows a seizure, and which features of the signal mattered most.</p>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Does this EEG show a seizure?</h1>
+        <p>Open a recording and find out in a few seconds. EpiDetect also tells you how sure it is, and what in the signal made the difference.</p>
+        <div class="actions">
+          <a class="button yellow" href="check.html">Check a recording</a>
+          <a href="check.html#S022">Try it with a sample</a>
+        </div>
+        <ul class="promises">
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 5" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Free, no account</li>
+          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 5" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Your file stays on your device</li>
+        </ul>
+      </div>
+      <div class="preview">
+        <header><b>Sample S022</b><span>9 of 23.6 seconds</span></header>
+        <img src="img/hero.svg" width="900" height="230" alt="EEG trace with sharp, regular waves">
+        <p class="verdict seizure"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="currentColor"/><path d="M17 8v11" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="17" cy="25" r="2.3" fill="#fff"/></svg>Seizure</p>
+        <div class="sure"><div class="meter"><i style="width:97.3%"></i></div><span>97.3% sure</span></div>
+      </div>
+    </div>
+  </section>
 
-  <div class="pick" role="group" aria-label="Recording">
-    <button type="button" id="seizure" aria-pressed="false">Seizure sample</button>
-    <button type="button" id="normal" aria-pressed="false">Normal sample</button>
-    <button type="button" id="open">Open a file</button>
-    <input type="file" id="file" accept=".txt,.csv" hidden>
-  </div>
-  <p class="hint">Files can be .txt or .csv, with one EEG channel at 173.61 Hz and at least 23.6 seconds. They stay on your device.</p>
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p>There's nothing to install and nothing to set up.</p>
+      <ol class="steps">
+        <li>
+          <svg viewBox="0 0 320 170" aria-hidden="true"><path d="M118 28h58l28 28v88h-86z" fill="#fff" stroke="#4b2a7b" stroke-width="2.5" stroke-linejoin="round"/><path d="M176 28v28h28" fill="none" stroke="#4b2a7b" stroke-width="2.5" stroke-linejoin="round"/><path d="M130 98h10l6-20 9 38 8-28 4 10h25" fill="none" stroke="#4b2a7b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="210" cy="136" r="19" fill="#ffc845"/><path d="M210 145v-18m-8 8l8-8 8 8" fill="none" stroke="#2f1a52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Open a recording</h3>
+          <p>Use your own .txt or .csv file with one EEG channel, or pick one of the ten samples.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 320 170" aria-hidden="true"><rect x="137" y="22" width="46" height="126" rx="4" fill="#ffc845" opacity="0.55"/><path d="M45 22v126M91 22v126M137 22v126M183 22v126M229 22v126M275 22v126" stroke="#b8a5d3" stroke-width="1.5" stroke-dasharray="4 5"/><path d="M22 88l8 6 6-14 7 20 8-22 7 16 6-8 9 10 8-20 7 24 8-14 6 6 10-8 7 12 8-22 6 28 7-60 8 92 9-86 7 78 8-50 6 26 9-22 7 16 8-10 7 14 8-20 7 18 9-14 7 8 8-10 7 16 8-20 7 14 8-6 8 4" fill="none" stroke="#4b2a7b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>It reads the waves</h3>
+          <p>The recording is cut into 16 short pieces. In each one, EpiDetect measures the rhythm and the shape of the waves.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 320 170" aria-hidden="true"><rect x="72" y="24" width="176" height="122" rx="7" fill="#fff" stroke="#4b2a7b" stroke-width="2.5"/><circle cx="99" cy="53" r="12" fill="#b42318"/><path d="M99 47v7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="99" cy="59" r="1.7" fill="#fff"/><rect x="119" y="47" width="74" height="12" rx="6" fill="#2f1a52"/><path d="M160 80v54" stroke="#b8a5d3" stroke-width="2"/><rect x="160" y="82" width="62" height="11" fill="#b42318"/><rect x="160" y="101" width="42" height="11" fill="#b42318"/><rect x="136" y="120" width="24" height="11" fill="#1d7148"/></svg>
+          <h3>You see the answer</h3>
+          <p>Seizure or no seizure, how sure it is, and the reasons that weighed most, for and against.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
 
-  <figure>
-    <canvas id="trace" role="img" aria-label="EEG trace"></canvas>
-    <figcaption id="caption">Loading a recording</figcaption>
-  </figure>
+  <section class="section tint" id="eeg">
+    <div class="wrap">
+      <h2>What a seizure looks like on an EEG</h2>
+      <p>An EEG records the small electrical signals of the brain. Most of the time the line is uneven. During a seizure many brain cells fire together, and the waves turn sharp and regular.</p>
+      <div class="strips">
+        <figure class="strip">
+          <figcaption>Between seizures</figcaption>
+          <img src="img/between.svg" width="1200" height="200" alt="An uneven line with small waves" loading="lazy">
+        </figure>
+        <figure class="strip">
+          <figcaption>During a seizure</figcaption>
+          <img src="img/seizure.svg" width="1200" height="200" alt="Tall, sharp waves that repeat again and again" loading="lazy">
+        </figure>
+      </div>
+      <p class="small">Two real recordings of 23.6 seconds, drawn to the same scale. Seizure waves aren't always this tall, so EpiDetect evens out the height first and goes by rhythm and shape.</p>
+    </div>
+  </section>
 
-  <div class="run">
-    <button type="button" id="run" class="main" disabled>Analyse</button>
-    <p id="status" role="status"></p>
-  </div>
+  <section class="section">
+    <div class="wrap split">
+      <img class="shot" src="img/answer.webp" width="1229" height="1272" alt="An answer in EpiDetect: seizure, 97.3% sure, with a list of the reasons" loading="lazy">
+      <div>
+        <h2>More than a yes or no</h2>
+        <ul class="points">
+          <li><h3>How sure it is</h3><p>Forty models look at every recording. You see how strongly they lean one way.</p></li>
+          <li><h3>What mattered most</h3><p>The parts of the signal that pointed to a seizure, and the ones that spoke against it.</p></li>
+          <li><h3>Nothing is uploaded</h3><p>The models run inside your browser. Your recording never leaves your device.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-  <section id="result" hidden>
-    <p class="answer" id="answer"></p>
-    <p id="detail"></p>
+  <aside class="care">
+    <div class="wrap">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5l19 33H3z" fill="none" stroke="#2f1a52" stroke-width="3" stroke-linejoin="round"/><path d="M22 18v9" stroke="#2f1a52" stroke-width="3.4" stroke-linecap="round"/><circle cx="22" cy="32.6" r="2" fill="#2f1a52"/></svg>
+      <p><b>EpiDetect is for research and learning. It isn't a medical device.</b> It can be wrong, and it can't tell you if someone has epilepsy. If you're worried about seizures, please talk to a doctor.</p>
+    </div>
+  </aside>
 
-    <h2>What mattered most</h2>
-    <div class="sides" aria-hidden="true"><span>towards normal</span><span>towards seizure</span></div>
-    <ol id="reasons"></ol>
-    <p class="note">How far each feature moved the random forest's score, in percentage points, worked out with SHAP. The forest is one of the eight model types that vote on the answer.</p>
+  <section class="section" id="questions">
+    <div class="wrap asked">
+      <h2>Questions people ask</h2>
+      <div>
+        <details>
+          <summary>What kind of file do I need?</summary>
+          <p>A .txt or .csv file with the numbers of one EEG channel. It has to be recorded at 173.61 values per second and be at least 23.6 seconds long. If it's longer, EpiDetect uses the first 23.6 seconds.</p>
+        </details>
+        <details>
+          <summary>What happens to my recording?</summary>
+          <p>It stays with you. Your browser reads the file and runs the models on your own device, so there's no upload and nothing to delete afterwards.</p>
+        </details>
+        <details>
+          <summary>How often is it right?</summary>
+          <p>In testing it was right for 497 of 500 recordings. Those came from one public dataset with short, clean recordings, so expect more mistakes with recordings from other places.</p>
+        </details>
+        <details>
+          <summary>Can it diagnose epilepsy?</summary>
+          <p>No. It only looks at a few seconds of one channel. A diagnosis takes a doctor, who looks at much more than that.</p>
+        </details>
+        <details>
+          <summary>Where do the samples come from?</summary>
+          <p>They're real recordings from the University of Bonn, shared for research and education. The models weren't trained on these ten. The <a href="legal.html#credits">credits</a> have the details.</p>
+        </details>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer>
-  <p>EpiDetect is for research use only. It isn't a medical device.</p>
+<footer class="foot">
+  <div class="wrap">
+    <div class="columns">
+      <div>
+        <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#fff"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#4b2a7b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
+        <p class="about">Checks short EEG recordings for seizures and shows its reasons. For research and learning only.</p>
+      </div>
+      <nav aria-label="Pages">
+        <h2>EpiDetect</h2>
+        <ul><li><a href="check.html">Check a recording</a></li><li><a href="#how">How it works</a></li><li><a href="#eeg">Seizures on an EEG</a></li><li><a href="#questions">Questions</a></li></ul>
+      </nav>
+      <nav aria-label="Legal">
+        <h2>Good to know</h2>
+        <ul><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#terms">Terms of use</a></li><li><a href="legal.html#credits">Credits</a></li><li><a href="https://github.com/Sameer6556/EpiDetect">Source code</a></li></ul>
+      </nav>
+    </div>
+    <p class="last">© 2026 EpiDetect</p>
+  </div>
 </footer>
-<script type="module" src="js/app.js?v=12"></script>
+<script src="js/site.js?v=20"></script>
 </body>
 </html>
