@@ -17,12 +17,13 @@ uses SHAP to show *which* parts of the brain wave drove each prediction.
 
 ## Live Demo
 
-**→ [epidetect.onrender.com](https://epidetect.onrender.com/)**
+**→ [sameer6556.github.io/EpiDetect](https://sameer6556.github.io/EpiDetect/)**
 
-> ⏳ Hosted on Render's free tier, which sleeps after ~15 minutes of inactivity. The
-> **first request can take about a minute** to wake the server. A prediction then takes a few seconds.
+The model runs in your browser. It downloads once, 3.6 MB, and a recording you open
+never leaves your device. [`model.js`](frontend/js/model.js) does what scikit-learn and SHAP do
+in Python, and the tests check that both give the same answers.
 
-The Flask app serves both the REST API and the dashboard as a single service, so it
+There is also a Flask REST API with the same model, for using it from other programs. It
 deploys in one click from the included [`render.yaml`](render.yaml) blueprint:
 
 [![Deploy to Render](https://img.shields.io/badge/Deploy%20to-Render-46E3B7?logo=render&logoColor=white)](https://render.com/deploy?repo=https://github.com/Sameer6556/EpiDetect)
@@ -42,10 +43,10 @@ _(Or run it locally in ~2 minutes — see [How to Run](#-how-to-run).)_
   F-test rankings.
 - **Reasons for each answer.** SHAP shows which features moved the random forest's score
   for that recording. Plots for the whole dataset are in [`backend/results`](backend/results).
-- **A plain web page.** Pick a sample or open a file, and see the trace, the answer and the
-  features that mattered most. HTML, CSS and JavaScript, no framework.
-- **Tested & CI-backed** — a `pytest` suite covers preprocessing, feature extraction,
-  and the API, and runs on every push via GitHub Actions.
+- **A plain web page that needs no server.** Pick a sample or open a file, and see the trace,
+  the answer and the features that mattered most. HTML, CSS and JavaScript, no framework.
+- **Tested & CI-backed** — a `pytest` suite covers preprocessing, feature extraction, the API
+  and the browser version of the model, and runs on every push via GitHub Actions.
 
 ---
 
@@ -126,18 +127,22 @@ EpiDetect/
 │   ├── training/             # Cross-validation & evaluation pipeline
 │   ├── xai/                  # SHAP explanation generators
 │   ├── results/              # Saved metrics, plots, and the trained model
-│   ├── tests/                # pytest suite (preprocessing, features, API)
+│   ├── tests/                # pytest suite (preprocessing, features, API, browser model)
 │   ├── app.py                # Flask API server
+│   ├── export_model.py       # Saves the trained model for the web page
 │   └── main.py               # Train the model from scratch
 │
-├── frontend/                 # Vanilla HTML/CSS/JS dashboard
-│   ├── index.html            # Analyze · Explainability · Performance
-│   ├── about.html            # Project / method / dataset details
-│   ├── css/style.css         # Minimal white theme
-│   └── js/app.js             # loads, draws and analyses a recording
+├── frontend/                 # The website, in plain HTML/CSS/JS
+│   ├── index.html            # Pick a recording and analyse it
+│   ├── model.bin             # The trained model, 3.6 MB
+│   ├── samples/              # Ten recordings from the dataset
+│   └── js/
+│       ├── app.js            # Loads and draws a recording, shows the answer
+│       ├── features.js       # Cleans a recording and works out the 720 features
+│       └── model.js          # The eight model types, the vote and the SHAP values
 │
-├── render.yaml · Procfile    # One-click deployment configs
-└── .github/workflows/ci.yml  # Continuous integration
+├── render.yaml · Procfile    # One-click deployment configs for the API
+└── .github/workflows/        # Tests, and publishing the website
 ```
 
 ---
@@ -169,7 +174,8 @@ repo, so it works out of the box — no training required.
 Place the Bonn dataset under `backend/data/bonn/` and run:
 
 ```bash
-python main.py     # ~10-15 min on CPU (ensemble + 10-fold CV)
+python main.py           # ~10-15 min on CPU (ensemble + 10-fold CV)
+python export_model.py   # then update the model the web page uses
 ```
 
 ---
@@ -183,8 +189,9 @@ pytest
 ```
 
 The suite verifies signal preprocessing (shape, normalization, edge cases), feature
-extraction (720-feature contract, determinism, degenerate inputs), and the API
-endpoints (health, demo, metrics, prediction). CI runs it on every push.
+extraction (720-feature contract, determinism, degenerate inputs), the API
+endpoints (health, demo, metrics, prediction), and that the page's JavaScript gives the
+same answers as Python (this part needs Node 22 or newer). CI runs it on every push.
 
 ---
 
@@ -193,7 +200,7 @@ endpoints (health, demo, metrics, prediction). CI runs it on every push.
 - **Machine Learning**: `scikit-learn`, `numpy`, `scipy`
 - **Explainability**: `shap`
 - **Backend**: `Flask`, `Flask-CORS`, `gunicorn`
-- **Frontend**: `HTML5`, `CSS3`, `JavaScript`, `Chart.js`
+- **Frontend**: `HTML5`, `CSS3`, `JavaScript`
 
 ## Dataset
 
@@ -202,7 +209,8 @@ Trained on the **Bonn University EEG Dataset** — 500 single-channel EEG segmen
 non-seizure and S as seizure, giving a binary detection task.
 
 The sample buttons in the app use ten of these recordings, kept in
-[`backend/data/samples`](backend/data/samples) with credit to the authors.
+[`frontend/samples`](frontend/samples) with credit to the authors. The shipped model
+wasn't trained on them.
 
 ## License
 

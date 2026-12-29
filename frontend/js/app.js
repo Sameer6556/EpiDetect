@@ -1,7 +1,13 @@
-// Loads a recording, draws it, and asks the server what the model thinks.
+// Loads a recording, draws it, and asks the model about it. The model runs here in the browser.
+
+import { analyse, load } from "./model.js"
 
 const RATE = 173.61   // values per second in the Bonn recordings
 const LENGTH = 4097   // values in one recording, about 23.6 seconds
+const SAMPLES = {
+  seizure: ["S003", "S017", "S022", "S027", "S039"],
+  normal: ["F008", "F011", "N007", "O003", "Z003"],
+}
 
 const $ = (id) => document.getElementById(id)
 const canvas = $("trace")
@@ -9,6 +15,8 @@ const controls = [$("seizure"), $("normal"), $("open")]
 
 let signal = null   // the numbers on screen
 let label = null    // what the dataset says: "seizure", "normal", or null for your own file
+let model = null    // the model, once it has been asked for
+let turn = Math.floor(Math.random() * 5)   // which sample comes next
 
 // ---- the trace
 
@@ -67,12 +75,12 @@ function roundUp(v) {
 
 // ---- choosing a recording
 
-function show(values, dataset, caption) {
+function show(values, dataset, ...caption) {
   signal = values
   label = dataset
   $("seizure").setAttribute("aria-pressed", dataset === "seizure")
   $("normal").setAttribute("aria-pressed", dataset === "normal")
-  $("caption").textContent = caption
+  $("caption").replaceChildren(...caption)
   $("result").hidden = true
   $("run").disabled = false
   say("")
@@ -83,12 +91,16 @@ async function loadSample(kind) {
   busy(true)
   say("Loading")
   try {
-    const seed = Math.floor(Math.random() * 1000)
-    const res = await fetch(`demo?seizure=${kind === "seizure"}&seed=${seed}`)
-    const sample = await res.json()
-    show(sample.eeg_values, kind, `Recording ${sample.recording} from the Bonn dataset, labelled ${kind}. ${seconds(sample.eeg_values)} seconds.`)
+    const name = SAMPLES[kind][turn++ % SAMPLES[kind].length]
+    const res = await fetch(`samples/${kind}/${name}.txt`)
+    if (!res.ok) throw new Error(`${name} gave ${res.status}`)
+    const values = numbers(await res.text()).slice(0, LENGTH)
+    const source = document.createElement("a")
+    source.href = "https://doi.org/10.34810/data490"
+    source.textContent = "Bonn dataset"
+    show(values, kind, `Recording ${name} from the `, source, `, labelled ${kind}. ${seconds(values)} seconds.`)
   } catch {
-    say("The server didn't answer. It may be waking up, so try again in a minute.", true)
+    say("The recording didn't load. Check your connection and try again.", true)
   } finally {
     busy(false)
   }
@@ -96,42 +108,48 @@ async function loadSample(kind) {
 
 async function loadFile(file) {
   if (!file) return
-  const values = (await file.text()).split(/[\s,;]+/).map(Number.parseFloat).filter(Number.isFinite)
+  const values = numbers(await file.text())
   if (values.length < LENGTH - 1) {
     say(`${file.name} has ${values.length} numbers. The model needs ${LENGTH}, from one EEG channel at ${RATE} Hz.`, true)
     return
   }
   const used = values.slice(0, LENGTH)
+  if (used.every((v) => v === used[0])) {
+    say(`${file.name} is a flat line, so there's nothing to analyse.`, true)
+    return
+  }
   show(used, null, values.length > LENGTH ? `${file.name}, the first ${seconds(used)} seconds.` : `${file.name}, ${seconds(used)} seconds.`)
 }
 
+const numbers = (text) => text.split(/[\s,;]+/).map(Number.parseFloat).filter(Number.isFinite)
 const seconds = (values) => (values.length / RATE).toFixed(1)
 
 // ---- asking the model
 
-async function analyse() {
+async function answer() {
   busy(true)
   $("result").hidden = true
-  say("Analysing. It usually takes a few seconds.")
-  const started = Date.now()
-  const tick = setInterval(() => { $("clock").textContent = `${Math.round((Date.now() - started) / 1000)} s` }, 1000)
   try {
-    const res = await fetch("predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ eeg: signal }),
-    })
-    const answer = await res.json()
-    if (!res.ok) throw new Error(answer.error)
+    say("Getting the model ready. It's 3.6 MB and only downloads once.")
+    const ready = await getModel()
+    say("Analysing")
+    await new Promise((done) => setTimeout(done, 20))  // time to show that message
+    showAnswer(analyse(signal, ready))
     say("")
-    showAnswer(answer)
   } catch {
-    say("That didn't work. The server may be busy, so try again in a minute.", true)
+    say("The model didn't load. Check your connection and try again, or use a newer browser.", true)
   } finally {
-    clearInterval(tick)
-    $("clock").textContent = ""
     busy(false)
   }
+}
+
+// Downloads the model once, 3.6 MB. If that fails, the next click tries again.
+function getModel() {
+  model ??= load("model.bin").catch((problem) => {
+    model = null
+    throw problem
+  })
+  return model
 }
 
 function showAnswer({ prediction, confidence, reasons }) {
@@ -214,8 +232,9 @@ $("seizure").addEventListener("click", () => loadSample("seizure"))
 $("normal").addEventListener("click", () => loadSample("normal"))
 $("open").addEventListener("click", () => $("file").click())
 $("file").addEventListener("change", (e) => { loadFile(e.target.files[0]); e.target.value = "" })
-$("run").addEventListener("click", analyse)
+$("run").addEventListener("click", answer)
 window.addEventListener("resize", draw)
 document.fonts?.ready.then(draw)
 
 loadSample("seizure")
+getModel().catch(() => {})  // start early, so it's ready by the time someone clicks

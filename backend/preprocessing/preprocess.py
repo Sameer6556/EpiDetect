@@ -10,6 +10,14 @@ from scipy import signal as sig
 from config.settings import SAMPLING_RATE
 
 
+def bandpass():
+    """Design a 4th-order Butterworth bandpass filter for 0.5 to 85 Hz."""
+    nyquist = SAMPLING_RATE / 2.0
+    low = 0.5 / nyquist
+    high = min(85.0 / nyquist, 0.99)   # cap near Nyquist to keep filter stable
+    return sig.butter(4, [low, high], btype="band")
+
+
 def preprocess_signals(X_raw):
     """
     Apply bandpass filtering and z-score normalization to all signals.
@@ -25,12 +33,7 @@ def preprocess_signals(X_raw):
         Filtered and normalized signals, ready for feature extraction.
     """
     X_clean = np.copy(X_raw)
-
-    # Design a 4th-order Butterworth bandpass filter
-    nyquist = SAMPLING_RATE / 2.0
-    low = 0.5 / nyquist
-    high = min(85.0 / nyquist, 0.99)   # cap near Nyquist to keep filter stable
-    b, a = sig.butter(4, [low, high], btype="band")
+    b, a = bandpass()
 
     for i in range(X_clean.shape[0]):
         # Zero-phase filtering — applies the filter forward and backward

@@ -9,18 +9,17 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="EpiDetect: seizure detection from EEG">
   <meta property="og:description" content="See if an EEG recording shows a seizure, and which features of the signal mattered most.">
-  <meta property="og:url" content="https://epidetect.onrender.com/">
+  <meta property="og:url" content="https://sameer6556.github.io/EpiDetect/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1 13h5l3-9 5 17 3-8h6' fill='none' stroke='%231b1b1b' stroke-width='2.4'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 <header>
   <a class="name" href="index.html">EpiDetect</a>
   <nav>
-    <a href="about.html">Results and method</a>
     <a href="https://github.com/Sameer6556/EpiDetect">Code</a>
   </nav>
 </header>
@@ -35,7 +34,7 @@
     <button type="button" id="open">Open a file</button>
     <input type="file" id="file" accept=".txt,.csv" hidden>
   </div>
-  <p class="hint">Files can be .txt or .csv, with one EEG channel at 173.61 Hz and at least 23.6 seconds. They aren't stored.</p>
+  <p class="hint">Files can be .txt or .csv, with one EEG channel at 173.61 Hz and at least 23.6 seconds. They stay on your device.</p>
 
   <figure>
     <canvas id="trace" role="img" aria-label="EEG trace"></canvas>
@@ -44,7 +43,7 @@
 
   <div class="run">
     <button type="button" id="run" class="main" disabled>Analyse</button>
-    <p id="status" role="status"></p><span id="clock" aria-hidden="true"></span>
+    <p id="status" role="status"></p>
   </div>
 
   <section id="result" hidden>
@@ -61,6 +60,6 @@
 <footer>
   <p>EpiDetect is for research use only. It isn't a medical device.</p>
 </footer>
-<script src="js/app.js?v=11"></script>
+<script type="module" src="js/app.js?v=12"></script>
 </body>
 </html>

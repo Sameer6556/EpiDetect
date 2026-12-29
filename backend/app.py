@@ -28,7 +28,7 @@ app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2 MB, a recording is about
 SCALER_PATH = os.path.join(MODEL_DIR, "scaler.pkl")
 ENSEMBLE_PATH = os.path.join(MODEL_DIR, "ensemble.pkl")
 SELECTED_FEATURES_PATH = os.path.join(MODEL_DIR, "selected_features.npy")
-SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "samples")
+SAMPLES_DIR = os.path.join(frontend_dir, "samples")
 
 _models = None      # list of ensembles (multi-seed) or single ensemble
 _scaler = None
@@ -73,7 +73,7 @@ def _load_model():
 
 def _answer(raw):
     """Check the signal, then ask the model. Returns the reply and its status code."""
-    raw = np.asarray(raw, dtype=np.float32).flatten()[:SIGNAL_LENGTH]
+    raw = np.asarray(raw, dtype=np.float64).flatten()[:SIGNAL_LENGTH]
     if len(raw) < SIGNAL_LENGTH - 1 or not np.all(np.isfinite(raw)):
         return {"error": f"Send {SIGNAL_LENGTH} numbers from one EEG channel at {SAMPLING_RATE} Hz."}, 400
     if not _load_model():
@@ -151,7 +151,7 @@ def health():
 
 @app.route("/demo", methods=["GET"])
 def demo():
-    """Return one of the real Bonn recordings in data/samples."""
+    """Return one of the real Bonn recordings the page uses as samples."""
     is_seizure = request.args.get("seizure", "true").lower() == "true"
     seed = request.args.get("seed", 42, type=int)
 
@@ -217,10 +217,10 @@ def upload():
             num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
             if "label" in num_cols:
                 num_cols.remove("label")
-            raw = df[num_cols].values.flatten().astype(np.float32)
+            raw = df[num_cols].values.flatten()
         else:
             df = pd.read_csv(file, header=None, sep=r'\s+')
-            raw = df.values.flatten().astype(np.float32)
+            raw = df.values.flatten()
     except Exception:
         return jsonify({"error": "That file couldn't be read as numbers."}), 400
 

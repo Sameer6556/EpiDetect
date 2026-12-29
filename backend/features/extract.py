@@ -243,6 +243,11 @@ def _higuchi_fd(x, kmax=8):
     return slope
 
 
+# Window sizes for DFA, spread evenly on a log scale from 4 to 64. They're written out because
+# working them out can end on 63 or 64, depending on how the computer rounds.
+DFA_WINDOWS = np.array([4, 5, 6, 7, 8, 9, 11, 12, 14, 17, 19, 23, 26, 30, 35, 41, 47, 55, 63])
+
+
 def _dfa(x):
     """
     Detrended Fluctuation Analysis — measures long-range correlations.
@@ -254,8 +259,7 @@ def _dfa(x):
 
     y = np.cumsum(x - np.mean(x))
 
-    nvals = np.unique(np.logspace(np.log10(4), np.log10(N // 4), 20).astype(int))
-    nvals = nvals[nvals >= 4]
+    nvals = DFA_WINDOWS[DFA_WINDOWS <= N // 4]
 
     if len(nvals) < 3:
         return 0.5

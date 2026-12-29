@@ -18,7 +18,7 @@ a:hover { text-decoration-thickness: 2px; }
 
 header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-top: 20px; padding-bottom: 20px; }
 header a { text-decoration: none; padding: 8px 0; }
-header a:hover, header a[aria-current] { text-decoration: underline; }
+header a:hover { text-decoration: underline; }
 .name { font-weight: 600; }
 nav { display: flex; gap: 24px; }
 
@@ -72,15 +72,6 @@ figcaption { margin-top: 6px; }
 .sides span:first-child { grid-column: 2; grid-row: 1; }
 .sides span:last-child { grid-column: 2; grid-row: 1; justify-self: end; }
 .note { max-width: 66ch; }
-
-/* results and method */
-.text p, .text ol, .text ul, .text table { max-width: 720px; }
-.text ol, .text ul { margin: 0; padding-left: 22px; }
-.text li { margin-bottom: 10px; padding-left: 4px; }
-b { font-weight: 600; }
-table { width: 100%; margin: 18px 0 28px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 9px 16px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); font-weight: 400; }
-thead th { border-bottom-color: var(--ink); font-weight: 600; }
 
 footer { margin-top: 64px; padding-top: 18px; padding-bottom: 40px; }
 
