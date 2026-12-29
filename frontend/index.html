@@ -1,171 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EpiDetect: check an EEG recording for a seizure</title>
-  <meta name="description" content="Open an EEG recording and see if it shows a seizure, how sure the answer is, and what in the signal made the difference. Free, and nothing leaves your device.">
-  <meta name="theme-color" content="#4b2a7b">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Does this EEG show a seizure?">
-  <meta property="og:description" content="Open a recording and see the answer, how sure it is, and what in the signal made the difference.">
-  <meta property="og:url" content="https://sameer6556.github.io/EpiDetect/">
-  <meta property="og:image" content="https://sameer6556.github.io/EpiDetect/img/share.png">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20">
-  <script>document.documentElement.classList.add("js")</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EpiDetect: check an EEG recording for a seizure</title>
+<meta name="description" content="Open an EEG recording or pick a sample, and see if it shows a seizure. Nothing leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Does this EEG show a seizure?">
+<meta property="og:description" content="Open an EEG recording or pick a sample, and see if it shows a seizure. Nothing leaves your device.">
+<meta property="og:url" content="https://sameer6556.github.io/EpiDetect/">
+<meta property="og:image" content="https://sameer6556.github.io/EpiDetect/img/share.png">
+<meta name="theme-color" content="#bd4c34">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=31">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="top">
-  <div class="wrap">
-    <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#4b2a7b"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
-    <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav id="nav" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#eeg">Seizures on an EEG</a>
-      <a href="#questions">Questions</a>
-      <a class="button" href="check.html">Check a recording</a>
-    </nav>
+<header class="head">
+  <div class="thin">
+    <div class="wrap">
+      <p>For research and learning. Not a medical device.</p>
+      <ul><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#terms">Terms of use</a></li><li><a href="legal.html#credits">Credits</a></li><li><a class="round" href="https://github.com/Sameer6556/EpiDetect" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.500a10.500 10.500 0 0 0-3.300 20.500c.5.100.700-.2.700-.5v-1.900c-2.900.6-3.500-1.400-3.500-1.400-.5-1.200-1.200-1.500-1.200-1.500-1-.7.1-.7.1-.7 1 .1 1.600 1.100 1.600 1.100 1 1.600 2.500 1.200 3.100.9.100-.7.4-1.200.7-1.400-2.300-.3-4.800-1.200-4.800-5.200 0-1.100.4-2.100 1.100-2.800-.1-.3-.5-1.300.1-2.800 0 0 .9-.3 2.900 1.100a10 10 0 0 1 5.300 0c2-1.400 2.900-1.100 2.900-1.100.6 1.500.2 2.500.1 2.800.7.700 1.100 1.700 1.100 2.800 0 4-2.500 4.900-4.800 5.200.4.300.7.900.7 1.900v2.900c0 .3.200.6.700.5A10.500 10.500 0 0 0 12 1.500z"/></svg></a></li></ul>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="wrap">
+      <a class="logo" href="./"><svg viewBox="0 0 43 42" aria-hidden="true"><path d="M21 2C10.500 2 3 9.600 3 19.300c0 6 2.900 10.400 7 13.500V40h17v-5.500h4.500c2.800 0 4.500-1.700 4.500-4.500v-4.700l3.700-1.900c1-.5 1.200-1.500.7-2.500L37 15C35.800 7.200 29.600 2 21 2z" fill="#bd4c34"/><path d="M7.500 19.500h4.700l2.800-7.500 4.500 15 4.200-11.500 1.900 4h5.400" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span>EpiDetect</span></a>
+      <button type="button" class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
+      <nav id="nav" aria-label="Main">
+        <ul class="menus">
+        <li><button type="button" aria-expanded="false" aria-controls="m-seizure">During a seizure<svg class="down" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.500 1.500L6 6l4.500-4.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="panel" id="m-seizure"><div><ul><li><a href="./#S003">Sample S003</a></li><li><a href="./#S017">Sample S017</a></li><li><a href="./#S022">Sample S022</a></li><li><a href="./#S027">Sample S027</a></li><li><a href="./#S039">Sample S039</a></li></ul></div></div></li>
+        <li><button type="button" aria-expanded="false" aria-controls="m-normal">No seizure<svg class="down" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.500 1.500L6 6l4.500-4.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="panel" id="m-normal"><div><ul><li><a href="./#F008">Sample F008</a></li><li><a href="./#F011">Sample F011</a></li><li><a href="./#N007">Sample N007</a></li><li><a href="./#O003">Sample O003</a></li><li><a href="./#Z003">Sample Z003</a></li></ul></div></div></li>
+          <li><a href="./#samples">All samples</a></li>
+        </ul>
+      </nav>
+    </div>
   </div>
 </header>
+<nav class="quick" aria-label="Quick start">
+  <div class="wrap">
+    <a href="./#samples"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 15h5l3-9 4 17 4-13 2 5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><i>Try a sample</i><em>Samples</em></span></a>
+    <a class="pill" href="./#check">Check a recording</a>
+    <a href="samples/seizure/S022.txt" download><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 5v13m-5-5l5 5 5-5M5 17v4a3 3 0 003 3h12a3 3 0 003-3v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><i>Get a test file</i><em>Test file</em></span></a>
+  </div>
+</nav>
 
 <main id="main">
   <section class="hero">
+    <img class="back" src="img/print.webp" width="1800" height="640" alt="">
     <div class="wrap">
-      <div>
-        <h1>Does this EEG show a seizure?</h1>
-        <p>Open a recording and find out in a few seconds. EpiDetect also tells you how sure it is, and what in the signal made the difference.</p>
-        <div class="actions">
-          <a class="button yellow" href="check.html">Check a recording</a>
-          <a href="check.html#S022">Try it with a sample</a>
+      <div class="glass"><h1>Does this EEG show a seizure?</h1></div>
+      <button type="button" class="choose" id="open"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 18V5m-5 5l5-5 5 5M5 17v4a3 3 0 003 3h12a3 3 0 003-3v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Choose a recording, or drop it here</span><b>Choose a file</b></button>
+      <input type="file" id="file" accept=".txt,.csv" aria-label="EEG recording" hidden>
+      <p class="hint">One EEG channel at 173.61 Hz, at least 23.6 seconds, as .txt or .csv</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="reading" id="check" aria-label="Recording and answer">
+      <header>
+        <h2 id="name">Loading a sample</h2>
+        <p class="from" id="from"></p>
+      </header>
+      <canvas id="trace" role="img" aria-label="EEG trace"></canvas>
+      <p class="problem" id="problem" role="alert" hidden></p>
+      <div class="status" id="status" role="status" hidden><div class="meter"><i id="loaded"></i></div><span id="doing"></span></div>
+      <div class="answer" id="answer" hidden>
+        <div class="says" id="says">
+          <p class="verdict" id="verdict" aria-live="polite"></p>
+          <div class="sure"><div class="meter"><i id="level"></i></div><span id="sure"></span></div>
+          <p class="agrees" id="agrees"></p>
         </div>
-        <ul class="promises">
-          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 5" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Free, no account</li>
-          <li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15 5" fill="none" stroke="#ffc845" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Your file stays on your device</li>
+        <div>
+          <h3>What mattered most</h3>
+          <ol class="reasons" id="reasons"></ol>
+          <p class="key"><span class="for"></span>points to a seizure<span class="against"></span>points away from it</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" id="samples">
+    <div class="wrap">
+      <h2>Sample recordings</h2>
+      <div class="belt">
+        <button type="button" class="arrow prev" aria-label="Earlier samples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <ul>
+          <li><a class="rec" href="#S022" data-name="S022"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 14.4L1.0 9.2L1.9 11.3L2.9 21.5L3.9 9.1L4.8 13.9L5.8 9.0L6.8 11.1L7.8 18.1L8.7 15.4L9.7 13.3L10.7 10.8L11.6 13.0L12.6 24.1L13.6 6.7L14.5 14.5L15.5 10.2L16.5 11.4L17.5 22.8L18.4 10.0L19.4 16.6L20.4 13.3L21.3 15.5L22.3 28.8L23.3 10.8L24.2 13.0L25.2 11.7L26.2 13.0L27.2 27.8L28.1 5.4L29.1 10.6L30.1 5.9L31.0 12.7L32.0 27.1L33.0 9.8L33.9 11.5L34.9 11.5L35.9 12.8L36.8 29.0L37.8 10.4L38.8 10.8L39.8 9.3L40.7 12.2L41.7 24.1L42.7 3.0L43.6 11.4L44.6 10.5L45.6 11.9L46.5 27.2L47.5 7.1L48.5 10.6L49.5 8.9L50.4 9.9L51.4 22.6L52.4 6.6L53.3 13.4L54.3 10.6L55.3 11.0L56.2 21.0L57.2 4.9L58.2 11.9L59.2 10.4L60.1 12.5L61.1 21.4L62.1 8.0L63.0 13.5L64.0 11.6L65.0 11.9L65.9 14.6L66.9 16.4L67.9 7.9L68.8 12.2L69.8 10.1L70.8 6.2L71.8 18.9L72.7 23.1L73.7 10.1L74.7 11.0L75.6 12.8L76.6 14.7L77.6 17.4L78.5 21.8L79.5 24.0L80.5 10.5L81.5 8.7L82.4 13.4L83.4 26.9L84.4 11.5L85.3 7.7L86.3 10.9L87.3 11.1L88.2 9.6L89.2 22.2L90.2 22.4L91.2 8.5L92.1 18.0L93.1 14.1L94.1 14.7L95.0 12.0L96.0 15.4"/></svg><span class="ribbon">During a seizure</span><b>Sample S022</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#N007" data-name="N007"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 16.7L1.0 13.5L1.9 14.7L2.9 18.6L3.9 12.6L4.8 10.9L5.8 10.6L6.8 14.4L7.8 10.1L8.7 5.8L9.7 16.4L10.7 20.0L11.6 17.6L12.6 9.4L13.6 9.9L14.5 26.5L15.5 26.5L16.5 18.7L17.5 15.2L18.4 18.0L19.4 18.0L20.4 16.5L21.3 9.5L22.3 7.5L23.3 11.0L24.2 9.3L25.2 10.3L26.2 10.7L27.2 10.4L28.1 8.3L29.1 8.0L30.1 7.9L31.0 3.0L32.0 5.8L33.0 12.6L33.9 14.5L34.9 18.3L35.9 23.4L36.8 18.3L37.8 11.2L38.8 13.1L39.8 17.0L40.7 19.6L41.7 11.5L42.7 9.2L43.6 8.7L44.6 12.3L45.6 13.1L46.5 14.9L47.5 15.1L48.5 19.3L49.5 24.0L50.4 16.3L51.4 13.2L52.4 12.3L53.3 16.7L54.3 17.8L55.3 13.8L56.2 13.9L57.2 14.5L58.2 17.5L59.2 18.9L60.1 19.0L61.1 19.2L62.1 22.1L63.0 17.9L64.0 18.6L65.0 18.8L65.9 18.5L66.9 16.1L67.9 16.7L68.8 19.1L69.8 19.0L70.8 17.0L71.8 14.9L72.7 12.2L73.7 6.5L74.7 6.0L75.6 4.7L76.6 5.8L77.6 9.9L78.5 13.2L79.5 12.9L80.5 11.9L81.5 4.8L82.4 8.5L83.4 18.9L84.4 18.2L85.3 12.3L86.3 7.7L87.3 11.2L88.2 12.0L89.2 16.3L90.2 29.0L91.2 19.9L92.1 16.7L93.1 14.8L94.1 9.3L95.0 12.4L96.0 12.0"/></svg><span class="ribbon calm">No seizure</span><b>Sample N007</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#S017" data-name="S017"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 6.2L1.0 4.1L1.9 28.9L2.9 19.0L3.9 8.5L4.8 8.7L5.8 8.1L6.8 7.5L7.8 25.6L8.7 20.3L9.7 10.8L10.7 7.6L11.6 13.6L12.6 16.8L13.6 11.9L14.5 10.3L15.5 24.9L16.5 14.5L17.5 8.3L18.4 7.9L19.4 6.8L20.4 23.0L21.3 16.7L22.3 8.4L23.3 5.8L24.2 25.5L25.2 15.7L26.2 7.7L27.2 8.2L28.1 21.4L29.1 17.6L30.1 6.4L31.0 12.3L32.0 10.3L33.0 8.4L33.9 16.2L34.9 18.0L35.9 10.5L36.8 3.0L37.8 18.5L38.8 27.9L39.8 13.1L40.7 7.9L41.7 15.6L42.7 10.9L43.6 14.5L44.6 13.3L45.6 5.2L46.5 6.0L47.5 11.6L48.5 24.4L49.5 9.4L50.4 4.2L51.4 5.8L52.4 6.6L53.3 7.4L54.3 7.9L55.3 13.9L56.2 29.0L57.2 13.8L58.2 11.5L59.2 7.3L60.1 17.6L61.1 14.5L62.1 8.8L63.0 11.3L64.0 7.1L65.0 10.9L65.9 22.8L66.9 18.9L67.9 4.9L68.8 15.5L69.8 22.2L70.8 10.2L71.8 13.0L72.7 15.0L73.7 9.4L74.7 12.7L75.6 8.4L76.6 15.4L77.6 14.5L78.5 11.0L79.5 7.7L80.5 18.6L81.5 26.4L82.4 10.6L83.4 12.9L84.4 15.6L85.3 6.3L86.3 17.3L87.3 12.9L88.2 10.5L89.2 16.0L90.2 8.8L91.2 8.3L92.1 12.9L93.1 13.8L94.1 11.9L95.0 9.2L96.0 5.9"/></svg><span class="ribbon">During a seizure</span><b>Sample S017</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#O003" data-name="O003"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 20.6L1.0 15.9L1.9 21.4L2.9 12.8L3.9 16.2L4.8 17.5L5.8 16.1L6.8 17.6L7.8 14.0L8.7 19.0L9.7 15.9L10.7 17.6L11.6 13.0L12.6 11.4L13.6 17.1L14.5 17.0L15.5 20.1L16.5 18.9L17.5 14.4L18.4 22.5L19.4 11.0L20.4 21.7L21.3 17.0L22.3 22.5L23.3 19.8L24.2 17.4L25.2 15.2L26.2 13.6L27.2 14.0L28.1 15.8L29.1 11.2L30.1 10.8L31.0 24.5L32.0 23.3L33.0 26.9L33.9 21.2L34.9 23.7L35.9 17.7L36.8 20.4L37.8 11.2L38.8 7.6L39.8 3.0L40.7 8.9L41.7 10.9L42.7 3.9L43.6 12.9L44.6 15.4L45.6 20.2L46.5 18.8L47.5 26.8L48.5 24.1L49.5 28.1L50.4 27.8L51.4 22.5L52.4 21.6L53.3 24.3L54.3 24.8L55.3 13.1L56.2 19.9L57.2 15.6L58.2 18.6L59.2 25.9L60.1 19.4L61.1 17.4L62.1 12.4L63.0 19.4L64.0 20.3L65.0 16.6L65.9 20.6L66.9 17.0L67.9 22.6L68.8 14.0L69.8 24.8L70.8 20.0L71.8 29.0L72.7 24.8L73.7 22.2L74.7 13.6L75.6 13.3L76.6 14.7L77.6 13.7L78.5 12.6L79.5 17.3L80.5 12.8L81.5 15.1L82.4 9.4L83.4 17.6L84.4 10.8L85.3 19.6L86.3 7.9L87.3 19.6L88.2 7.0L89.2 14.7L90.2 9.8L91.2 18.2L92.1 12.5L93.1 16.6L94.1 15.1L95.0 15.0L96.0 21.2"/></svg><span class="ribbon calm">No seizure</span><b>Sample O003</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#S003" data-name="S003"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 20.5L1.0 18.1L1.9 22.2L2.9 15.2L3.9 14.5L4.8 14.4L5.8 13.5L6.8 17.7L7.8 24.1L8.7 17.4L9.7 18.2L10.7 13.1L11.6 21.8L12.6 3.0L13.6 23.1L14.5 14.2L15.5 15.0L16.5 15.6L17.5 16.7L18.4 17.1L19.4 28.8L20.4 15.9L21.3 10.2L22.3 15.3L23.3 20.1L24.2 22.1L25.2 15.0L26.2 18.1L27.2 15.4L28.1 23.7L29.1 6.2L30.1 13.7L31.0 12.7L32.0 14.1L33.0 15.8L33.9 15.7L34.9 26.3L35.9 8.2L36.8 15.2L37.8 17.9L38.8 12.1L39.8 17.0L40.7 13.2L41.7 12.7L42.7 16.6L43.6 18.3L44.6 23.5L45.6 9.8L46.5 21.5L47.5 12.8L48.5 18.0L49.5 16.4L50.4 18.7L51.4 16.8L52.4 18.3L53.3 15.1L54.3 17.1L55.3 14.9L56.2 22.5L57.2 19.6L58.2 10.1L59.2 17.9L60.1 16.0L61.1 26.2L62.1 12.0L63.0 22.3L64.0 14.2L65.0 16.3L65.9 15.6L66.9 14.8L67.9 13.3L68.8 12.7L69.8 22.9L70.8 19.5L71.8 22.4L72.7 15.8L73.7 18.4L74.7 16.8L75.6 29.0L76.6 13.2L77.6 13.2L78.5 11.4L79.5 15.8L80.5 21.5L81.5 27.9L82.4 10.1L83.4 15.0L84.4 23.3L85.3 11.3L86.3 15.6L87.3 13.9L88.2 15.2L89.2 15.9L90.2 15.9L91.2 12.0L92.1 13.2L93.1 19.9L94.1 20.2L95.0 16.3L96.0 23.8"/></svg><span class="ribbon">During a seizure</span><b>Sample S003</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#F008" data-name="F008"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 19.4L1.0 20.6L1.9 22.1L2.9 20.7L3.9 21.2L4.8 22.2L5.8 20.9L6.8 19.7L7.8 20.3L8.7 20.1L9.7 20.0L10.7 20.6L11.6 19.9L12.6 20.2L13.6 3.0L14.5 4.0L15.5 13.6L16.5 14.9L17.5 14.9L18.4 17.1L19.4 20.3L20.4 23.4L21.3 25.9L22.3 27.9L23.3 29.0L24.2 27.1L25.2 26.9L26.2 26.7L27.2 26.0L28.1 25.1L29.1 26.1L30.1 25.3L31.0 24.0L32.0 23.2L33.0 23.5L33.9 23.3L34.9 23.0L35.9 23.0L36.8 23.1L37.8 21.7L38.8 20.8L39.8 22.2L40.7 21.2L41.7 20.2L42.7 21.8L43.6 21.8L44.6 21.6L45.6 20.8L46.5 20.2L47.5 20.1L48.5 19.1L49.5 19.0L50.4 20.0L51.4 20.3L52.4 20.0L53.3 18.9L54.3 18.5L55.3 20.2L56.2 19.3L57.2 18.8L58.2 20.4L59.2 19.9L60.1 18.7L61.1 18.6L62.1 18.6L63.0 19.1L64.0 21.0L65.0 18.4L65.9 20.0L66.9 20.0L67.9 19.1L68.8 20.2L69.8 21.1L70.8 20.7L71.8 18.9L72.7 21.0L73.7 22.7L74.7 22.7L75.6 21.8L76.6 21.3L77.6 19.5L78.5 19.9L79.5 20.9L80.5 18.2L81.5 19.5L82.4 20.0L83.4 19.0L84.4 17.6L85.3 19.1L86.3 20.1L87.3 20.2L88.2 20.0L89.2 20.4L90.2 20.3L91.2 20.6L92.1 20.3L93.1 20.5L94.1 20.9L95.0 22.1L96.0 23.4"/></svg><span class="ribbon calm">No seizure</span><b>Sample F008</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#S039" data-name="S039"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 21.8L1.0 9.7L1.9 7.3L2.9 19.0L3.9 25.1L4.8 11.3L5.8 14.4L6.8 23.6L7.8 24.3L8.7 9.3L9.7 21.9L10.7 19.8L11.6 18.6L12.6 8.7L13.6 23.2L14.5 20.1L15.5 10.0L16.5 5.9L17.5 23.5L18.4 22.9L19.4 10.8L20.4 14.3L21.3 21.6L22.3 24.3L23.3 8.6L24.2 22.5L25.2 24.1L26.2 16.8L27.2 7.5L28.1 22.6L29.1 23.6L30.1 11.3L31.0 9.2L32.0 22.1L33.0 27.0L33.9 6.8L34.9 19.5L35.9 23.9L36.8 17.1L37.8 7.7L38.8 22.8L39.8 24.0L40.7 10.7L41.7 6.7L42.7 26.2L43.6 29.0L44.6 11.1L45.6 12.5L46.5 23.0L47.5 23.5L48.5 3.6L49.5 19.8L50.4 19.8L51.4 13.3L52.4 3.0L53.3 24.0L54.3 23.4L55.3 11.1L56.2 3.2L57.2 23.6L58.2 21.7L59.2 8.4L60.1 16.6L61.1 21.3L62.1 19.3L63.0 3.7L64.0 23.0L65.0 24.2L65.9 13.6L66.9 5.8L67.9 25.1L68.8 27.0L69.8 9.8L70.8 11.4L71.8 19.8L72.7 21.6L73.7 7.3L74.7 22.1L75.6 20.4L76.6 16.7L77.6 7.7L78.5 28.8L79.5 28.5L80.5 10.8L81.5 10.6L82.4 21.6L83.4 22.4L84.4 8.1L85.3 17.8L86.3 22.3L87.3 21.7L88.2 4.7L89.2 24.4L90.2 21.7L91.2 8.0L92.1 3.9L93.1 22.4L94.1 25.2L95.0 10.6L96.0 11.1"/></svg><span class="ribbon">During a seizure</span><b>Sample S039</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#Z003" data-name="Z003"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 22.2L1.0 15.9L1.9 16.1L2.9 11.8L3.9 21.0L4.8 19.4L5.8 23.6L6.8 20.0L7.8 17.5L8.7 16.6L9.7 17.1L10.7 8.1L11.6 10.1L12.6 13.6L13.6 15.5L14.5 10.2L15.5 15.9L16.5 19.5L17.5 15.4L18.4 20.8L19.4 7.9L20.4 17.0L21.3 14.1L22.3 14.0L23.3 10.4L24.2 6.9L25.2 15.6L26.2 11.6L27.2 20.1L28.1 19.6L29.1 26.0L30.1 17.8L31.0 20.1L32.0 18.2L33.0 13.4L33.9 18.6L34.9 20.8L35.9 11.1L36.8 15.4L37.8 11.1L38.8 12.4L39.8 20.9L40.7 9.5L41.7 18.2L42.7 19.4L43.6 11.9L44.6 7.0L45.6 11.6L46.5 16.4L47.5 21.9L48.5 16.1L49.5 12.5L50.4 11.8L51.4 12.0L52.4 7.2L53.3 9.5L54.3 3.0L55.3 14.4L56.2 5.5L57.2 21.1L58.2 16.0L59.2 23.9L60.1 17.5L61.1 26.9L62.1 25.5L63.0 22.1L64.0 15.9L65.0 13.2L65.9 19.9L66.9 13.4L67.9 17.2L68.8 12.4L69.8 16.4L70.8 8.1L71.8 17.5L72.7 12.4L73.7 19.6L74.7 19.4L75.6 21.2L76.6 21.6L77.6 19.0L78.5 20.0L79.5 21.6L80.5 20.6L81.5 14.1L82.4 13.6L83.4 8.5L84.4 24.4L85.3 22.1L86.3 29.0L87.3 12.1L88.2 9.1L89.2 3.9L90.2 25.9L91.2 6.8L92.1 16.4L93.1 8.1L94.1 11.6L95.0 18.9L96.0 17.4"/></svg><span class="ribbon calm">No seizure</span><b>Sample Z003</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#S027" data-name="S027"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 20.0L1.0 11.4L1.9 5.5L2.9 6.9L3.9 9.7L4.8 7.1L5.8 23.1L6.8 7.1L7.8 5.0L8.7 14.7L9.7 20.2L10.7 4.9L11.6 9.8L12.6 13.2L13.6 15.6L14.5 10.1L15.5 6.4L16.5 5.2L17.5 14.6L18.4 10.6L19.4 5.4L20.4 12.0L21.3 3.6L22.3 22.8L23.3 12.1L24.2 3.0L25.2 13.1L26.2 4.3L27.2 22.0L28.1 9.9L29.1 4.3L30.1 5.4L31.0 17.2L32.0 14.7L33.0 6.8L33.9 5.0L34.9 10.6L35.9 12.9L36.8 24.0L37.8 3.8L38.8 11.9L39.8 20.8L40.7 6.7L41.7 10.2L42.7 10.3L43.6 6.1L44.6 29.0L45.6 3.3L46.5 9.6L47.5 14.7L48.5 8.5L49.5 18.9L50.4 6.7L51.4 13.6L52.4 11.9L53.3 8.0L54.3 16.3L55.3 4.7L56.2 15.6L57.2 14.0L58.2 4.7L59.2 19.8L60.1 16.4L61.1 7.4L62.1 8.4L63.0 4.6L64.0 17.6L65.0 13.1L65.9 6.0L66.9 10.3L67.9 4.9L68.8 27.4L69.8 3.2L70.8 5.7L71.8 5.2L72.7 8.3L73.7 9.6L74.7 9.1L75.6 10.1L76.6 9.3L77.6 11.1L78.5 9.8L79.5 10.4L80.5 11.0L81.5 9.9L82.4 13.7L83.4 10.5L84.4 11.8L85.3 16.1L86.3 14.6L87.3 12.0L88.2 17.4L89.2 15.0L90.2 7.9L91.2 5.7L92.1 12.8L93.1 17.7L94.1 18.7L95.0 14.8L96.0 3.3"/></svg><span class="ribbon">During a seizure</span><b>Sample S027</b><i>Check it</i></a></li>
+          <li><a class="rec" href="#F011" data-name="F011"><svg viewBox="0 0 96 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0.0 5.6L1.0 6.0L1.9 9.0L2.9 12.5L3.9 15.0L4.8 20.4L5.8 28.1L6.8 16.8L7.8 12.0L8.7 15.7L9.7 15.9L10.7 8.0L11.6 3.0L12.6 3.8L13.6 10.7L14.5 16.4L15.5 18.2L16.5 21.5L17.5 29.0L18.4 16.1L19.4 21.0L20.4 9.2L21.3 6.9L22.3 4.8L23.3 3.3L24.2 9.6L25.2 14.7L26.2 18.2L27.2 21.1L28.1 28.2L29.1 12.3L30.1 10.1L31.0 13.3L32.0 13.0L33.0 7.6L33.9 4.8L34.9 7.0L35.9 11.9L36.8 16.8L37.8 22.9L38.8 26.4L39.8 18.3L40.7 12.1L41.7 10.9L42.7 4.1L43.6 5.2L44.6 7.3L45.6 8.4L46.5 11.8L47.5 16.3L48.5 22.2L49.5 23.4L50.4 16.5L51.4 10.5L52.4 9.2L53.3 11.6L54.3 6.3L55.3 5.1L56.2 8.0L57.2 11.2L58.2 14.1L59.2 20.5L60.1 27.1L61.1 15.8L62.1 8.2L63.0 15.3L64.0 19.8L65.0 12.7L65.9 10.9L66.9 15.2L67.9 15.2L68.8 15.6L69.8 23.8L70.8 20.3L71.8 11.9L72.7 10.3L73.7 11.6L74.7 5.4L75.6 4.6L76.6 6.6L77.6 10.6L78.5 15.1L79.5 16.7L80.5 12.9L81.5 14.0L82.4 12.4L83.4 13.0L84.4 13.8L85.3 13.0L86.3 10.2L87.3 12.5L88.2 15.8L89.2 13.3L90.2 14.4L91.2 12.9L92.1 10.5L93.1 10.8L94.1 10.4L95.0 11.8L96.0 12.5"/></svg><span class="ribbon calm">No seizure</span><b>Sample F011</b><i>Check it</i></a></li>
         </ul>
-      </div>
-      <div class="preview">
-        <header><b>Sample S022</b><span>9 of 23.6 seconds</span></header>
-        <img src="img/hero.svg" width="900" height="230" alt="EEG trace with sharp, regular waves">
-        <p class="verdict seizure"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="currentColor"/><path d="M17 8v11" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><circle cx="17" cy="25" r="2.3" fill="#fff"/></svg>Seizure</p>
-        <div class="sure"><div class="meter"><i style="width:97.3%"></i></div><span>97.3% sure</span></div>
+        <button type="button" class="arrow next" aria-label="More samples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
   </section>
 
-  <section class="section" id="how">
-    <div class="wrap">
-      <h2>How it works</h2>
-      <p>There's nothing to install and nothing to set up.</p>
-      <ol class="steps">
-        <li>
-          <svg viewBox="0 0 320 170" aria-hidden="true"><path d="M118 28h58l28 28v88h-86z" fill="#fff" stroke="#4b2a7b" stroke-width="2.5" stroke-linejoin="round"/><path d="M176 28v28h28" fill="none" stroke="#4b2a7b" stroke-width="2.5" stroke-linejoin="round"/><path d="M130 98h10l6-20 9 38 8-28 4 10h25" fill="none" stroke="#4b2a7b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="210" cy="136" r="19" fill="#ffc845"/><path d="M210 145v-18m-8 8l8-8 8 8" fill="none" stroke="#2f1a52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <h3>Open a recording</h3>
-          <p>Use your own .txt or .csv file with one EEG channel, or pick one of the ten samples.</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 320 170" aria-hidden="true"><rect x="137" y="22" width="46" height="126" rx="4" fill="#ffc845" opacity="0.55"/><path d="M45 22v126M91 22v126M137 22v126M183 22v126M229 22v126M275 22v126" stroke="#b8a5d3" stroke-width="1.5" stroke-dasharray="4 5"/><path d="M22 88l8 6 6-14 7 20 8-22 7 16 6-8 9 10 8-20 7 24 8-14 6 6 10-8 7 12 8-22 6 28 7-60 8 92 9-86 7 78 8-50 6 26 9-22 7 16 8-10 7 14 8-20 7 18 9-14 7 8 8-10 7 16 8-20 7 14 8-6 8 4" fill="none" stroke="#4b2a7b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <h3>It reads the waves</h3>
-          <p>The recording is cut into 16 short pieces. In each one, EpiDetect measures the rhythm and the shape of the waves.</p>
-        </li>
-        <li>
-          <svg viewBox="0 0 320 170" aria-hidden="true"><rect x="72" y="24" width="176" height="122" rx="7" fill="#fff" stroke="#4b2a7b" stroke-width="2.5"/><circle cx="99" cy="53" r="12" fill="#b42318"/><path d="M99 47v7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="99" cy="59" r="1.7" fill="#fff"/><rect x="119" y="47" width="74" height="12" rx="6" fill="#2f1a52"/><path d="M160 80v54" stroke="#b8a5d3" stroke-width="2"/><rect x="160" y="82" width="62" height="11" fill="#b42318"/><rect x="160" y="101" width="42" height="11" fill="#b42318"/><rect x="136" y="120" width="24" height="11" fill="#1d7148"/></svg>
-          <h3>You see the answer</h3>
-          <p>Seizure or no seizure, how sure it is, and the reasons that weighed most, for and against.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section tint" id="eeg">
-    <div class="wrap">
-      <h2>What a seizure looks like on an EEG</h2>
-      <p>An EEG records the small electrical signals of the brain. Most of the time the line is uneven. During a seizure many brain cells fire together, and the waves turn sharp and regular.</p>
-      <div class="strips">
-        <figure class="strip">
-          <figcaption>Between seizures</figcaption>
-          <img src="img/between.svg" width="1200" height="200" alt="An uneven line with small waves" loading="lazy">
-        </figure>
-        <figure class="strip">
-          <figcaption>During a seizure</figcaption>
-          <img src="img/seizure.svg" width="1200" height="200" alt="Tall, sharp waves that repeat again and again" loading="lazy">
-        </figure>
-      </div>
-      <p class="small">Two real recordings of 23.6 seconds, drawn to the same scale. Seizure waves aren't always this tall, so EpiDetect evens out the height first and goes by rhythm and shape.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap split">
-      <img class="shot" src="img/answer.webp" width="1229" height="1272" alt="An answer in EpiDetect: seizure, 97.3% sure, with a list of the reasons" loading="lazy">
+  <div class="wrap">
+    <section class="strip">
       <div>
-        <h2>More than a yes or no</h2>
-        <ul class="points">
-          <li><h3>How sure it is</h3><p>Forty models look at every recording. You see how strongly they lean one way.</p></li>
-          <li><h3>What mattered most</h3><p>The parts of the signal that pointed to a seizure, and the ones that spoke against it.</p></li>
-          <li><h3>Nothing is uploaded</h3><p>The models run inside your browser. Your recording never leaves your device.</p></li>
-        </ul>
+        <h2>Your recording stays with you</h2>
+        <p>It's checked in your browser and never uploaded.</p>
+        <a href="legal.html#privacy">Privacy</a>
       </div>
-    </div>
-  </section>
-
-  <aside class="care">
-    <div class="wrap">
-      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5l19 33H3z" fill="none" stroke="#2f1a52" stroke-width="3" stroke-linejoin="round"/><path d="M22 18v9" stroke="#2f1a52" stroke-width="3.4" stroke-linecap="round"/><circle cx="22" cy="32.6" r="2" fill="#2f1a52"/></svg>
-      <p><b>EpiDetect is for research and learning. It isn't a medical device.</b> It can be wrong, and it can't tell you if someone has epilepsy. If you're worried about seizures, please talk to a doctor.</p>
-    </div>
-  </aside>
-
-  <section class="section" id="questions">
-    <div class="wrap asked">
-      <h2>Questions people ask</h2>
-      <div>
-        <details>
-          <summary>What kind of file do I need?</summary>
-          <p>A .txt or .csv file with the numbers of one EEG channel. It has to be recorded at 173.61 values per second and be at least 23.6 seconds long. If it's longer, EpiDetect uses the first 23.6 seconds.</p>
-        </details>
-        <details>
-          <summary>What happens to my recording?</summary>
-          <p>It stays with you. Your browser reads the file and runs the models on your own device, so there's no upload and nothing to delete afterwards.</p>
-        </details>
-        <details>
-          <summary>How often is it right?</summary>
-          <p>In testing it was right for 497 of 500 recordings. Those came from one public dataset with short, clean recordings, so expect more mistakes with recordings from other places.</p>
-        </details>
-        <details>
-          <summary>Can it diagnose epilepsy?</summary>
-          <p>No. It only looks at a few seconds of one channel. A diagnosis takes a doctor, who looks at much more than that.</p>
-        </details>
-        <details>
-          <summary>Where do the samples come from?</summary>
-          <p>They're real recordings from the University of Bonn, shared for research and education. The models weren't trained on these ten. The <a href="legal.html#credits">credits</a> have the details.</p>
-        </details>
-      </div>
-    </div>
-  </section>
+      <svg viewBox="0 0 320 190" aria-hidden="true"><path d="M52 18h196a10 10 0 0110 10v122H42V28a10 10 0 0110-10z" fill="#1d4f6c"/><rect x="54" y="30" width="192" height="112" rx="3" fill="#fff"/><path d="M62 60h26l6-14 9 30 8-24 5 8h122M62 92h40l5-10 7 20 6-16 5 6h30l5-12 8 24 6-18 4 6h54M62 122h18l6-12 8 22 7-18 5 8h30l6-12 7 20 6-14 5 6h70" fill="none" stroke="#6f5488" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 150h260l-10 16a8 8 0 01-7 4H37a8 8 0 01-7-4z" fill="#d5e6ee"/><path d="M256 74l38 13v32c0 27-17 46-38 56-21-10-38-29-38-56V87z" fill="#fff"/><path d="M256 84l29 10v25c0 21-13 36-29 45-16-9-29-24-29-45V94z" fill="#bd4c34"/><path d="M242 122l10 11 20-22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </section>
+  </div>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <div class="columns">
-      <div>
-        <a class="logo" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#fff"/><path d="M5 19.5h5.5l3.2-9.5 5 17 4-12 1.8 4.5H31" fill="none" stroke="#4b2a7b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>EpiDetect</a>
-        <p class="about">Checks short EEG recordings for seizures and shows its reasons. For research and learning only.</p>
-      </div>
-      <nav aria-label="Pages">
-        <h2>EpiDetect</h2>
-        <ul><li><a href="check.html">Check a recording</a></li><li><a href="#how">How it works</a></li><li><a href="#eeg">Seizures on an EEG</a></li><li><a href="#questions">Questions</a></li></ul>
-      </nav>
-      <nav aria-label="Legal">
-        <h2>Good to know</h2>
-        <ul><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#terms">Terms of use</a></li><li><a href="legal.html#credits">Credits</a></li><li><a href="https://github.com/Sameer6556/EpiDetect">Source code</a></li></ul>
-      </nav>
+    <div class="four">
+      <nav aria-label="EpiDetect"><h2>EpiDetect</h2><ul><li><a href="./#check">Check a recording</a></li><li><a href="./#samples">Sample recordings</a></li><li><a href="samples/seizure/S022.txt" download>Get a test file</a></li></ul></nav>
+      <nav aria-label="Samples during a seizure"><h2>During a seizure</h2><ul><li><a href="./#S003">Sample S003</a></li><li><a href="./#S017">Sample S017</a></li><li><a href="./#S022">Sample S022</a></li><li><a href="./#S027">Sample S027</a></li><li><a href="./#S039">Sample S039</a></li></ul></nav>
+      <nav aria-label="Samples without a seizure"><h2>No seizure</h2><ul><li><a href="./#F008">Sample F008</a></li><li><a href="./#F011">Sample F011</a></li><li><a href="./#N007">Sample N007</a></li><li><a href="./#O003">Sample O003</a></li><li><a href="./#Z003">Sample Z003</a></li></ul></nav>
+      <nav aria-label="About this website"><h2>This website</h2><ul><li><a href="legal.html#privacy">Privacy</a></li><li><a href="legal.html#terms">Terms of use</a></li><li><a href="legal.html#credits">Credits</a></li><li><a href="https://github.com/Sameer6556/EpiDetect">Source code</a></li></ul></nav>
     </div>
-    <p class="last">© 2026 EpiDetect</p>
+    <div class="low">
+      <a class="logo" href="./"><svg viewBox="0 0 43 42" aria-hidden="true"><path d="M21 2C10.500 2 3 9.600 3 19.300c0 6 2.900 10.400 7 13.500V40h17v-5.500h4.500c2.800 0 4.500-1.700 4.500-4.500v-4.700l3.700-1.900c1-.5 1.200-1.500.7-2.500L37 15C35.800 7.200 29.600 2 21 2z" fill="#bd4c34"/><path d="M7.500 19.500h4.700l2.800-7.500 4.500 15 4.200-11.500 1.900 4h5.400" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span>EpiDetect</span></a>
+      <a class="round" href="https://github.com/Sameer6556/EpiDetect" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.500a10.500 10.500 0 0 0-3.300 20.500c.5.100.700-.2.700-.5v-1.900c-2.900.6-3.500-1.400-3.500-1.400-.5-1.200-1.200-1.500-1.200-1.500-1-.7.1-.7.1-.7 1 .1 1.600 1.100 1.600 1.100 1 1.600 2.500 1.200 3.100.9.100-.7.4-1.200.7-1.400-2.300-.3-4.800-1.200-4.800-5.200 0-1.100.4-2.100 1.100-2.800-.1-.3-.5-1.300.1-2.800 0 0 .9-.3 2.900 1.100a10 10 0 0 1 5.300 0c2-1.400 2.900-1.100 2.900-1.100.6 1.500.2 2.500.1 2.800.7.700 1.100 1.700 1.100 2.800 0 4-2.500 4.900-4.800 5.200.4.300.7.900.7 1.900v2.900c0 .3.200.6.700.5A10.500 10.500 0 0 0 12 1.500z"/></svg></a>
+    </div>
   </div>
+  <p class="last">© 2026 EpiDetect</p>
 </footer>
-<script src="js/site.js?v=20"></script>
+<script src="js/site.js?v=31"></script>
+<script type="module" src="js/app.js?v=31"></script>
 </body>
 </html>

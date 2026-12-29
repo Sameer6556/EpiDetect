@@ -33,9 +33,9 @@ function draw() {
   const x = (i) => left + (i / (signal.length - 1)) * (right - left)
   const y = (v) => (top + bottom) / 2 - (v / peak) * ((bottom - top) / 2)
 
-  c.font = '14px "Nunito Sans", Arial, sans-serif'
-  c.fillStyle = "#615873"
-  c.strokeStyle = "#ddd3ea"
+  c.font = '13px Montserrat, Arial, sans-serif'
+  c.fillStyle = "#625c5f"
+  c.strokeStyle = "#e8dfdc"
   c.lineWidth = 1
 
   c.textAlign = "right"
@@ -52,7 +52,7 @@ function draw() {
     c.fillText(`${s} s`, x(s * RATE), bottom + 9)
   }
 
-  c.strokeStyle = "#4b2a7b"
+  c.strokeStyle = "#6f5488"
   c.lineWidth = 1.2
   c.lineJoin = "round"
   c.beginPath()
@@ -82,7 +82,11 @@ function show(values, name, ...from) {
   signal = values
   $("name").textContent = name
   $("from").replaceChildren(...from)
-  document.querySelectorAll(".sample").forEach((b) => b.setAttribute("aria-pressed", name === `Sample ${b.dataset.name}`))
+  $("trace").hidden = !values
+  document.querySelectorAll(".rec").forEach((r) => {
+    if (name === `Sample ${r.dataset.name}`) r.setAttribute("aria-current", "true")
+    else r.removeAttribute("aria-current")
+  })
   draw()
 }
 
@@ -94,11 +98,7 @@ async function openSample(name) {
     if (!res.ok) throw new Error(`${name} gave ${res.status}`)
     const values = numbers(await res.text()).slice(0, LENGTH)
     if (mine !== turn) return
-    const source = document.createElement("a")
-    source.href = "legal.html#credits"
-    source.textContent = "Bonn EEG dataset"
-    show(values, `Sample ${name}`, `${seconds(values)} from the `, source)
-    history.replaceState(null, "", `#${name}`)
+    show(values, `Sample ${name}`, seconds(values))
     await answer(mine, kind)
   } catch {
     if (mine === turn) problem("The sample didn't load. Check your connection and try again.")
@@ -106,16 +106,20 @@ async function openSample(name) {
 }
 
 async function openFile(file) {
-  if (!file) return
   const mine = ++turn
   const values = numbers(await file.text())
-  if (values.length < LENGTH - 1) {
-    return problem(`${file.name} has ${values.length.toLocaleString("en-US")} numbers. EpiDetect needs ${LENGTH.toLocaleString("en-US")}, which is 23.6 seconds of one EEG channel at ${RATE} Hz.`)
+  if (mine !== turn) return
+  history.replaceState(null, "", location.pathname)
+  $("check").scrollIntoView()
+  const wrong = values.length < LENGTH - 1
+    ? `This file has ${values.length.toLocaleString("en-US")} numbers. EpiDetect needs ${LENGTH.toLocaleString("en-US")}, which is 23.6 seconds of one EEG channel at ${RATE} Hz.`
+    : values.every((v) => v === values[0]) ? "This file is a flat line, so there's nothing to look at." : ""
+  if (wrong) {
+    show(null, file.name)
+    return problem(wrong)
   }
   const used = values.slice(0, LENGTH)
-  if (used.every((v) => v === used[0])) return problem(`${file.name} is a flat line, so there's nothing to look at.`)
   show(used, file.name, values.length > LENGTH ? `the first ${seconds(used)}` : seconds(used))
-  history.replaceState(null, "", location.pathname)
   await answer(mine)
 }
 
@@ -151,6 +155,7 @@ const ICONS = {
 
 function showAnswer({ prediction, confidence, effects }, kind) {
   const found = prediction === "Seizure" ? "seizure" : "normal"
+  $("says").className = `says ${found}`
   $("verdict").className = `verdict ${found}`
   $("verdict").innerHTML = ICONS[found]
   $("verdict").append(found === "seizure" ? "Seizure" : "No seizure")
@@ -167,14 +172,17 @@ function showAnswer({ prediction, confidence, effects }, kind) {
   $("reasons").replaceChildren(...reasons.map((r) => {
     const row = document.createElement("li")
     row.title = r.exact
+    const text = document.createElement("span")
+    text.textContent = r.text
     const bar = document.createElement("div")
-    bar.className = r.effect < 0 ? "bar down" : "bar"
-    bar.style.setProperty("--size", `${(Math.abs(r.effect) / biggest) * 50}%`)
+    bar.className = r.effect < 0 ? "size down" : "size"
+    bar.style.setProperty("--size", `${(Math.abs(r.effect) / biggest) * 100}%`)
     bar.append(document.createElement("i"))
     const side = document.createElement("span")
     side.className = "skip"
-    side.textContent = r.effect < 0 ? ", speaks against a seizure" : ", speaks for a seizure"
-    row.append(r.text, side, bar)
+    side.textContent = r.effect < 0 ? ", points away from a seizure" : ", points to a seizure"
+    text.append(side)
+    row.append(text, bar)
     return row
   }))
   $("answer").hidden = false
@@ -192,34 +200,35 @@ function problem(text) {
   $("answer").hidden = true
   $("problem").textContent = text
   $("problem").hidden = false
-  $("problem").scrollIntoView({ block: "nearest" })
 }
 
-async function listSamples() {
-  const pictures = await fetch("samples/thumbs.json").then((r) => r.json()).catch(() => ({}))
-  for (const kind of ["seizure", "normal"]) for (const name of SAMPLES[kind]) {
-    const b = document.createElement("button")
-    b.type = "button"
-    b.className = "sample"
-    b.dataset.name = name
-    b.setAttribute("aria-pressed", $("name").textContent === `Sample ${name}`)
-    b.innerHTML = `${name}<svg viewBox="0 0 96 32" aria-hidden="true"><path d="${pictures[name] ?? "M0 16h96"}"/></svg>`
-    b.addEventListener("click", () => {
-      openSample(name)
-      if (innerWidth <= 980) document.querySelector(".reading").scrollIntoView()   // on a small screen the answer is further down
-    })
-    $(kind).append(b)
-  }
-}
-
-$("open").addEventListener("click", () => $("file").click())
-$("file").addEventListener("change", (e) => { openFile(e.target.files[0]); e.target.value = "" })
-addEventListener("dragover", (e) => { e.preventDefault(); $("open").classList.add("over") })
-addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("open").classList.remove("over") })
-addEventListener("drop", (e) => { e.preventDefault(); $("open").classList.remove("over"); openFile(e.dataTransfer.files[0]) })
+const input = $("file")
+const drop = $("open")
+const choose = () => input.click()
+drop.addEventListener("click", choose)
+document.querySelector(".pill").addEventListener("click", (e) => { e.preventDefault(); choose() })
+input.addEventListener("change", () => { if (input.files[0]) openFile(input.files[0]); input.value = "" })
+addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over") })
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) drop.classList.remove("over") })
+addEventListener("drop", (e) => {
+  e.preventDefault()
+  drop.classList.remove("over")
+  if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0])
+})
 addEventListener("resize", draw)
 document.fonts?.ready.then(draw)
 
-listSamples()
-const asked = location.hash.slice(1)
-openSample([...SAMPLES.seizure, ...SAMPLES.normal].includes(asked) ? asked : "S022")
+// the address says which sample is open: every sample is a link like #S022
+const asked = () => [...SAMPLES.seizure, ...SAMPLES.normal].find((name) => name === location.hash.slice(1))
+function go() {
+  if (!asked()) return
+  openSample(asked())
+  $("check").scrollIntoView()
+}
+addEventListener("hashchange", go)
+document.addEventListener("click", (e) => {                        // a second click on the open one leads back to it
+  const link = e.target.closest?.("a")
+  if (link && asked() && link.hash === location.hash) $("check").scrollIntoView()
+})
+if (asked()) go()
+else openSample("S022")

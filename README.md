@@ -127,20 +127,20 @@ EpiDetect/
 │   ├── training/             # Cross-validation & evaluation pipeline
 │   ├── xai/                  # SHAP explanation generators
 │   ├── results/              # Saved metrics, plots, and the trained model
-│   ├── tests/                # pytest suite (preprocessing, features, API, browser model)
+│   ├── tests/                # pytest suite (preprocessing, features, API, browser model, pages)
 │   ├── app.py                # Flask API server
 │   ├── export_model.py       # Saves the trained model for the web page
 │   └── main.py               # Train the model from scratch
 │
 ├── frontend/                 # The website, in plain HTML/CSS/JS
-│   ├── index.html            # Front page
-│   ├── check.html            # Pick a recording and see the answer
+│   ├── index.html            # The page: pick a recording and see the answer
 │   ├── model.bin             # The trained model, 3.6 MB
 │   ├── samples/              # Ten recordings from the dataset
 │   └── js/
 │       ├── app.js            # Loads and draws a recording, shows the answer
 │       ├── features.js       # Cleans a recording and works out the 720 features
-│       └── model.js          # The eight model types, the vote and the SHAP values
+│       ├── model.js          # The eight model types, the vote and the SHAP values
+│       └── words.js          # Plain words for the features
 │
 ├── render.yaml · Procfile    # One-click deployment configs for the API
 └── .github/workflows/        # Tests, and publishing the website
